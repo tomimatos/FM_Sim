@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUISITO FM v2.5 - Facility Manager Simulator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; min-height: 100vh; padding: 10px; }
+        .container { max-width: 400px; margin: 0 auto; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); border-radius: 20px; padding: 20px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3); }
+        
+        /* Media Query for Larger Screens */
+        @media (min-width: 768px) {
+            .container { max-width: 600px; }
+            .topic-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+
+        .screen { display: none; }
+        .screen.active { display: block; }
+        .header { text-align: center; margin-bottom: 20px; }
+        .header h1 { font-size: 28px; margin-bottom: 10px; background: linear-gradient(45deg, #ff6b6b, #ffa500); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .version { font-size: 12px; color: #ffa500; margin-bottom: 5px; }
+        .menu-btn { background: rgba(255, 255, 255, 0.15); border: 2px solid #ffa500; color: white; padding: 15px; border-radius: 12px; cursor: pointer; font-size: 16px; width: 100%; margin: 10px 0; transition: all 0.3s ease; }
+        .menu-btn:hover { background: rgba(255, 255, 255, 0.25); transform: translateY(-2px); }
+        .back-btn { background: rgba(255, 255, 255, 0.1); border: 2px solid rgba(255, 255, 255, 0.3); color: white; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 14px; margin: 15px 0; }
+        .content-box { background: rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 15px; margin: 10px 0; line-height: 1.5; font-size: 14px; }
+        .contract-status { background: rgba(255, 255, 255, 0.15); padding: 12px; border-radius: 12px; text-align: center; margin-bottom: 15px; border: 2px solid #ffa500; }
+        .game-info { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .info-card { background: rgba(255, 255, 255, 0.15); padding: 12px; border-radius: 12px; text-align: center; }
+        .info-card h3 { font-size: 12px; margin-bottom: 5px; color: #ffa500; }
+        .info-card .value { font-size: 16px; font-weight: bold; }
+        .indicators { margin-bottom: 25px; }
+        .indicator { margin-bottom: 15px; }
+        .indicator.lowest { border: 2px solid #F44336; border-radius: 8px; padding: 5px; } /* Novo estilo para destacar indicadores mais baixos */
+        .indicator-header { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 14px; }
+        .progress-bar { height: 12px; background: rgba(255, 255, 255, 0.2); border-radius: 6px; overflow: hidden; }
+        .progress-fill { height: 100%; transition: width 0.5s ease; border-radius: 6px; }
+        .event-card { background: rgba(255, 255, 255, 0.15); border-radius: 15px; padding: 20px; margin-bottom: 20px; border-left: 4px solid #ffa500; }
+        .event-title { font-size: 18px; font-weight: bold; margin-bottom: 10px; color: #ffa500; }
+        .event-description { margin-bottom: 20px; line-height: 1.5; font-size: 14px; }
+        .complaints-warning { background: rgba(255, 165, 0, 0.2); border: 2px solid #ff8800; border-radius: 8px; padding: 8px; margin: 8px 0; text-align: center; font-size: 12px; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn { background: rgba(255, 255, 255, 0.1); border: 2px solid rgba(255, 255, 255, 0.3); color: white; padding: 15px; border-radius: 10px; cursor: pointer; transition: all 0.3s ease; font-size: 14px; text-align: left; }
+        .option-btn:hover { background: rgba(255, 255, 255, 0.2); border-color: rgba(255, 255, 255, 0.5); transform: translateY(-2px); }
+        .result-popup { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0, 0, 0, 0.95); backdrop-filter: blur(15px); padding: 25px; border-radius: 20px; max-width: 350px; z-index: 1000; text-align: center; border: 2px solid #ffa500; }
+        .continue-btn { background: linear-gradient(45deg, #ffa500, #ff6b6b); border: none; color: white; padding: 12px 30px; border-radius: 25px; cursor: pointer; font-size: 16px; font-weight: bold; width: 100%; margin-top: 15px; }
+        .impact-item { margin: 8px 0; padding: 5px; border-radius: 5px; }
+        .impact-positive { background: rgba(76, 175, 80, 0.3); color: #4CAF50; }
+        .impact-negative { background: rgba(244, 67, 54, 0.3); color: #F44336; }
+        .renewal-popup { border-color: #4CAF50; max-width: 400px; }
+        .renewal-popup h3 { color: #4CAF50; }
+        .gameover-popup { border-color: #F44336; max-width: 400px; }
+        .gameover-popup h3 { color: #F44336; }
+        .score-entry { background: rgba(255, 255, 255, 0.1); padding: 10px; border-radius: 8px; margin: 5px 0; display: flex; justify-content: space-between; }
+        .monthly-summary { background: rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 15px; margin: 10px 0; }
+        .summary-item { display: flex; justify-content: space-between; margin: 5px 0; }
+        .name-input { background: rgba(255, 255, 255, 0.1); border: 2px solid #ffa500; color: white; padding: 10px; border-radius: 8px; font-size: 16px; width: 100%; margin: 10px 0; text-align: center; }
+        .name-input::placeholder { color: rgba(255, 255, 255, 0.6); }
+        .summary-positive { color: #4CAF50; }
+        .summary-negative { color: #F44336; }
+        .summary-neutral { color: #FFA500; }
+        
+        /* MEETING STYLES - POWERPOINT LAYOUT */
+        .meeting-popup { border-color: #2196F3; max-width: 900px; max-height: 80vh; overflow-y: auto; }
+        .powerpoint-header {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            border: 3px solid #2196F3;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 15px 0;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(33, 150, 243, 0.3);
+        }
+        .powerpoint-header h3 { 
+            font-size: 22px; 
+            margin-bottom: 10px; 
+            color: #FFA500;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .powerpoint-header p { 
+            font-size: 14px; 
+            color: rgba(255,255,255,0.9); 
+            margin-bottom: 15px;
+        }
+        .strategic-focus {
+            background: rgba(255, 165, 0, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 12px;
+            color: rgba(255,255,255,0.8);
+            border-left: 4px solid #FFA500;
+        }
+        .topic-grid { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr 1fr; 
+            gap: 15px; 
+            margin: 20px 0; 
+        }
+        .topic-slide { 
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            border: 2px solid rgba(255, 255, 255, 0.3); 
+            border-radius: 15px;
+            padding: 15px; 
+            cursor: pointer; 
+            transition: all 0.3s ease;
+            min-height: 200px;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        .topic-slide:hover { 
+            transform: translateY(-5px); 
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+        .topic-slide.selected { 
+            background: linear-gradient(135deg, rgba(33, 150, 243, 0.3), rgba(33, 150, 243, 0.1));
+            border-color: #2196F3; 
+            box-shadow: 0 8px 25px rgba(33, 150, 243, 0.4);
+            transform: translateY(-3px);
+        }
+        .topic-slide.disabled { 
+            opacity: 0.4; 
+            cursor: not-allowed; 
+            transform: none;
+        }
+        .slide-title { 
+            font-size: 13px; 
+            font-weight: bold; 
+            margin-bottom: 8px; 
+            color: #FFA500;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 165, 0, 0.3);
+            padding-bottom: 5px;
+        }
+        .slide-description { 
+            font-size: 12px; 
+            margin-bottom: 12px; 
+            color: rgba(255,255,255,0.8); 
+            line-height: 1.3;
+            text-align: center;
+            min-height: 30px;
+        }
+        .slide-impacts { 
+            margin-top: 10px;
+            font-size: 12px;
+        }
+        .impact-section {
+            margin-bottom: 8px;
+            padding: 5px;
+            border-radius: 5px;
+        }
+        .impact-success { 
+            background: rgba(76, 175, 80, 0.2);
+            color: #4CAF50; 
+            border-left: 3px solid #4CAF50;
+            padding-left: 8px;
+        }
+        .impact-fail { 
+            background: rgba(244, 67, 54, 0.2);
+            color: #F44336;
+            border-left: 3px solid #F44336;
+            padding-left: 8px;
+        }
+        .impact-chance { 
+            background: rgba(255, 165, 0, 0.2);
+            color: #FFA500; 
+            font-weight: bold;
+            text-align: center;
+            border-radius: 8px;
+            padding: 5px;
+        }
+        .presentation-agenda { 
+            background: linear-gradient(135deg, rgba(33, 150, 243, 0.2), rgba(33, 150, 243, 0.1)); 
+            border: 2px solid #2196F3;
+            border-radius: 15px; 
+            padding: 20px; 
+            margin: 20px 0; 
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.2);
+        }
+        .agenda-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #2196F3;
+            text-align: center;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .agenda-list {
+            font-size: 12px;
+            color: rgba(255,255,255,0.9);
+            line-height: 1.8;
+        }
+        .present-button {
+            background: linear-gradient(45deg, #2196F3, #1976D2);
+            border: none;
+            color: white;
+            padding: 15px 40px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.3);
+            transition: all 0.3s ease;
+        }
+        .present-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(33, 150, 243, 0.4);
+        }
+        .present-button:disabled {
+            background: rgba(255, 255, 255, 0.1);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- MAIN MENU SCREEN -->
+        <div id="mainMenu" class="screen active">
+            <div class="header">
+                <div class="version">v2.5 - Quarterly Meetings</div>
+                <h1>🏢 LUISITO FM</h1>
+                <p>Facility Manager Simulator</p>
+            </div>
+            <button class="menu-btn" onclick="showScreen('howToPlay')" aria-label="View How to Play instructions">📖 How to Play</button>
+            <button class="menu-btn" onclick="showScreen('highScores')" aria-label="View High Scores">🏆 High Scores</button>
+            <button class="menu-btn" onclick="startGame()" aria-label="Start a New Game">▶️ Start Game</button>
+            <div style="margin-top: 20px; text-align: center;">
+                <input type="text" id="seedInput" placeholder="Enter Seed (optional)" style="width: 100%; padding: 10px; border-radius: 8px; background: rgba(255,255,255,0.1); border: 2px solid #ffa500; color: white; text-align: center;">
+                <button class="menu-btn" onclick="startGameWithSeed()" aria-label="Start Game with Seed">🔑 Start with Seed</button>
+            </div>
+        </div>
+
+        <!-- HOW TO PLAY SCREEN -->
+        <div id="howToPlay" class="screen">
+            <div class="header">
+                <h2>📖 How to Play</h2>
+            </div>
+            
+            <div class="content-box">
+                <h3>🎯 Your Mission</h3>
+                <p><strong>Survive 12 months</strong> to renew your contract. You need:</p>
+                <ul style="margin: 10px 0; padding-left: 20px;">
+                    <li>😊 Client Satisfaction ≥ 70%</li>
+                    <li>🚨 Any indicator reaching 0% = GAME OVER</li>
+                </ul>
+            </div>
+
+            <div class="content-box">
+                <h3>📋 Ignored Complaints</h3>
+                <p>Ignoring problems creates complaints that reduce future success rates. Professional responses restore credibility!</p>
+            </div>
+
+            <div class="content-box">
+                <h3>📅 Quarterly Meetings</h3>
+                <p>Every 3 months, present to senior client. Choose presentation topics strategically - some boost margin, others client satisfaction. Each has risks!</p>
+            </div>
+
+            <button class="back-btn" onclick="showScreen('mainMenu')" aria-label="Back to Main Menu">← Back to Menu</button>
+        </div>
+
+        <!-- HIGH SCORES SCREEN -->
+        <div id="highScores" class="screen">
+            <div class="header">
+                <h2>🏆 High Scores</h2>
+            </div>
+            
+            <div id="scoresList" class="content-box">
+                <h3>🏆 Top Facility Managers</h3>
+                <div id="scoresDisplay"></div>
+            </div>
+
+            <button class="back-btn" onclick="showScreen('mainMenu')" aria-label="Back to Main Menu">← Back to Menu</button>
+        </div>
+
+        <!-- GAME SCREEN -->
+        <div id="gameScreen" class="screen">
+            <div class="header">
+                <div class="version">v2.5 - Quarterly Meetings</div>
+                <h1>🏢 LUISITO FM</h1>
+                <p>Facility Manager Simulator</p>
+            </div>
+
+            <div class="contract-status" id="contractStatus">
+                <strong>📋 Contract Year 1</strong><br>
+                <small>11 months until renewal decision</small>
+                <small id="seedDisplay" style="display: block; margin-top: 5px;"></small>
+            </div>
+
+            <div class="game-info">
+                <div class="info-card">
+                    <h3>📅 PERIOD</h3>
+                    <div class="value" id="period">Month 1</div>
+                </div>
+                <div class="info-card">
+                    <h3>📋 EVENT</h3>
+                    <div class="value" id="eventCounter">1/4</div>
+                </div>
+                <div class="info-card">
+                    <h3>🏆 SCORE</h3>
+                    <div class="value" id="currentScore">0</div>
+                </div>
+            </div>
+
+            <div class="indicators">
+                <div class="indicator" id="marginIndicator">
+                    <div class="indicator-header">
+                        <span>💰 Margin</span>
+                        <span id="marginValue">40%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="marginBar" style="width: 100%; background: linear-gradient(90deg, #4CAF50, #8BC34A);"></div>
+                    </div>
+                </div>
+
+                <div class="indicator" id="clientIndicator">
+                    <div class="indicator-header">
+                        <span>😊 Client Satisfaction</span>
+                        <span id="clientValue">65%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="clientBar" style="width: 65%; background: linear-gradient(90deg, #2196F3, #03DAC6);"></div>
+                    </div>
+                </div>
+
+                <div class="indicator" id="teamIndicator">
+                    <div class="indicator-header">
+                        <span>👥 Team Morale</span>
+                        <span id="teamValue">60%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="teamBar" style="width: 60%; background: linear-gradient(90deg, #9C27B0, #E91E63);"></div>
+                    </div>
+                </div>
+
+                <div class="indicator" id="supportIndicator">
+                    <div class="indicator-header">
+                        <span>🏢 Internal Stakeholders</span>
+                        <span id="supportValue">60%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="supportBar" style="width: 60%; background: linear-gradient(90deg, #FF5722, #FF9800);"></div>
+                    </div>
+                </div>
+
+                <div class="indicator" id="subconIndicator">
+                    <div class="indicator-header">
+                        <span>🤝 Subcontractor Satisfaction</span>
+                        <span id="subconValue">65%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="subconBar" style="width: 65%; background: linear-gradient(90deg, #607D8B, #795548);"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="event-card" id="eventCard">
+                <div class="event-title" id="eventTitle">Loading...</div>
+                <div class="complaints-warning" id="complaintsWarning" style="display: none;"></div>
+                <div class="event-description" id="eventDescription">Preparing your first challenge...</div>
+                <div class="options" id="eventOptions"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game state variables
+        var g = {y:1,m:1,e:1,mg:40,cs:65,tm:60,ss:60,sc:65,yc:0,s:0,pm:{mg:40,cs:65,tm:60,ss:60,sc:65}};
+        var ns = {cleaning:0,maintenance:0,relationships:0,safety:0};
+        var selectedTopics = [];
+        var usedEvents = [];
+        var usedRareEvents = []; // Track rare events used in the year
+        var usedPositiveEvents = []; // Track positive complaint-clearing events
+        var rng = Math.random; // Default RNG
+        var currentSeed = null;
+        var rareEventSchedule = {q1: {month: null, eventIndex: null}, q2: {month: null, eventIndex: null}, q3: {month: null, eventIndex: null}, q4: {month: null, eventIndex: null}};
+        var positiveEventSchedule = {q1: {month: null, eventIndex: null}, q2: {month: null, eventIndex: null}, q3: {month: null, eventIndex: null}, q4: {month: null, eventIndex: null}};
+        
+        // Seeded RNG using Mulberry32
+        function mulberry32(a) {
+            return function() {
+              var t = a += 0x6D2B79F5;
+              t = Math.imul(t ^ t >>> 15, t | 1);
+              t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+              return ((t ^ t >>> 14) >>> 0) / 4294967296;
+            }
+        }
+        
+        // Helper functions
+        function getIndicatorEmoji(key) {
+            if (key === 'mg') return '💰';
+            if (key === 'cs') return '😊';
+            if (key === 'tm') return '👥';
+            if (key === 'ss') return '🏢';
+            if (key === 'sc') return '🤝';
+            return '📊';
+        }
+
+        function getHelpColor(helpsWith) {
+            if (helpsWith === 'mg') return '#4CAF50';
+            if (helpsWith === 'cs') return '#2196F3';
+            if (helpsWith === 'tm') return '#9C27B0';
+            if (helpsWith === 'ss') return '#FF5722';
+            if (helpsWith === 'sc') return '#607D8B';
+            if (helpsWith === 'multiple') return '#FF9800';
+            return '#FFA500';
+        }
+        
+        // Meeting topics pool
+        var meetingTopicsPool = [
+            {id: 'iot_sensors', name: '🌐 IoT Sensors', desc: 'Smart HVAC automation', successBonus: {mg: 8, ss: 3}, failPenalty: {mg: -3, tm: -8, cs: -4}, baseChance: 50, chanceIndicator: 'ss', helpsWith: 'mg'},
+            {id: 'training_program', name: '🎓 Training Program', desc: 'Staff skill development', successBonus: {tm: 12, cs: 4, sc: 2}, failPenalty: {tm: -3, mg: -6}, baseChance: 80, chanceIndicator: 'tm', helpsWith: 'tm'},
+            {id: 'uptime_guarantee', name: '📊 Uptime Guarantee', desc: '99.5% service level', successBonus: {cs: 12, ss: 4}, failPenalty: {cs: -8, mg: -5}, baseChance: 70, chanceIndicator: 'cs', helpsWith: 'cs'},
+            {id: 'vendor_partnership', name: '🤝 Vendor Partnership', desc: 'Strategic contractor relations', successBonus: {sc: 12, mg: 3}, failPenalty: {sc: -6, mg: -5, cs: -4}, baseChance: 75, chanceIndicator: 'sc', helpsWith: 'sc'},
+            {id: 'reporting_system', name: '📈 Executive Reports', desc: 'Advanced analytics dashboard', successBonus: {ss: 12, cs: 3}, failPenalty: {ss: -6, mg: -8, tm: -4}, baseChance: 65, chanceIndicator: 'ss', helpsWith: 'ss'},
+            {id: 'smart_building', name: '🏗️ Smart Building', desc: 'Complete tech transformation', successBonus: {mg: 12, cs: 8, ss: 6, tm: 4}, failPenalty: {mg: -8, cs: -10, tm: -12, ss: -6}, baseChance: 35, chanceIndicator: 'ss', helpsWith: 'multiple'}
+        ];
+        
+        // Expanded Events with balanced changes
+        var events = [
+            {
+                t: 'HVAC System Failure',
+                d: 'The air conditioning system has failed. Office workers complaining about heat.',
+                c: false,
+                cat: 'maintenance',
+                o: [
+                    {x: 'Call certified technician', p: 'Conservative', c: '3500 euros', s: 95, ty: 'conservative', f: {mg: -6, cs: 8, tm: 3}, r: 'Professional fixed the issue quickly.'},
+                    {x: 'Team attempts repair', p: 'Balanced', c: '1500 euros', s: 75, ty: 'balanced', f: {mg: -3, cs: 6, tm: 4}, rf: {mg: -3, cs: -4, tm: -6}, r: 'Team fixed it successfully.', rr: 'Repair failed, had to call professional.'},
+                    {x: 'Use temporary fans', p: 'Risky', c: '200 euros', s: 55, ty: 'risky', f: {mg: -1, cs: 3, ss: -2}, rf: {mg: -1, cs: -10, ss: -8, tm: -5}, r: 'Fans provided adequate cooling.', rr: 'Fans insufficient, employees left early.'}
+                ]
+            },
+            {
+                t: 'Hygiene Complaint',
+                d: 'HR received formal complaint about bathroom cleanliness. Photos taken as evidence.',
+                c: false,
+                cat: 'cleaning',
+                o: [
+                    {x: 'Hire specialist service', p: 'Conservative', c: '2000 euros', s: 95, ty: 'conservative', f: {mg: -4, cs: 8, ss: 4}, r: 'Professional team restored pristine condition.'},
+                    {x: 'Meeting with supervisor', p: 'Balanced', c: 'Lost morning', s: 75, ty: 'balanced', f: {cs: 4, tm: 2}, rf: {cs: -3, tm: -5, sc: -3}, r: 'Improved cleaning protocols implemented.', rr: 'Meeting became defensive.'},
+                    {x: 'Dismiss as exaggerated', p: 'Ignore', c: '0 euros', s: 25, ty: 'ignore', f: {cs: -2, ss: -1}, rf: {cs: -10, ss: -8, tm: -5}, r: 'Issue resolved after few days.', rr: 'Complaint escalated to senior management.'}
+                ]
+            },
+            {
+                t: 'Power Outage Crisis',
+                d: 'Complete power failure affects entire building. Emergency lighting only. Weekend event tomorrow.',
+                c: true,
+                cat: 'maintenance',
+                o: [
+                    {x: 'Emergency electrician plus generator', p: 'Conservative', c: '8000 euros', s: 95, ty: 'conservative', f: {mg: -10, cs: 12, ss: 8, sc: 4}, r: 'Power restored in 2 hours. Event saved.'},
+                    {x: 'Wait for utility repair', p: 'Balanced', c: '0 euros', s: 75, ty: 'balanced', f: {cs: 5, ss: 3}, rf: {cs: -10, ss: -8, sc: -8, tm: -5}, r: 'Power restored Saturday morning.', rr: 'Power down all weekend. Event cancelled.'},
+                    {x: 'Send everyone home early', p: 'Risky', c: 'Lost revenue', s: 55, ty: 'risky', f: {cs: 2, tm: 3}, rf: {cs: -10, ss: -10, sc: -8}, r: 'Staff appreciated early weekend.', rr: 'Client furious about cancelled event.'}
+                ]
+            },
+          {
+    t: 'Security Breach',
+    d: 'Unauthorized person found wandering office floors. Security protocols questioned.',
+    c: false,
+    cat: 'security',
+    o: [
+        {x: 'Full security audit', p: 'Conservative', c: '5000 euros', s: 100, ty: 'conservative', f: {mg: -8, cs: 10, ss: 6}, r: 'Comprehensive security improvements implemented.'},
+        {x: 'Update access cards', p: 'Balanced', c: '1200 euros', s: 75, ty: 'balanced', f: {mg: -2, cs: 5, ss: 2}, rf: {cs: -5, ss: -8}, r: 'New access system working well.', rr: 'Still security gaps in system.'},
+        {x: 'Additional memo only', p: 'Ignore', c: '0 euros', s: 25, ty: 'ignore', f: {cs: -1}, rf: {cs: -8, ss: -10, tm: -4}, r: 'Staff more vigilant temporarily.', rr: 'Another breach occurred this week.'}
+    ]
+},
+{
+    t: 'Equipment Theft',
+    d: 'Laptop and projector missing from conference room. Security footage shows gaps.',
+    c: false,
+    cat: 'security',
+    o: [
+        {x: 'Police report and security upgrade', p: 'Conservative', c: '5000 euros', s: 100, ty: 'conservative', f: {mg: -8, cs: 6, ss: 10}, r: 'Enhanced security, theft investigation ongoing.'},
+        {x: 'Internal investigation first', p: 'Balanced', c: '1000 euros', s: 75, ty: 'balanced', f: {mg: -2, ss: 4}, rf: {ss: -8, tm: -6}, r: 'Identified security weaknesses.', rr: 'No recovery, staff morale affected.'},
+        {x: 'Replace equipment only', p: 'Ignore', c: '2000 euros', s: 25, ty: 'ignore', f: {mg: -3}, rf: {mg: -3, ss: -10, tm: -8, cs: -5}, r: 'Operations continued normally.', rr: 'More thefts occurred, staff feel unsafe.'}
+    ]
+},
+            {
+                t: 'Water Leak Emergency',
+                d: 'Pipe burst in server room. Water approaching critical IT equipment. Risk of data loss. ⚠️ High-risk task: Failure may result in severe consequences, including termination.',
+                c: true,
+                cat: 'maintenance',
+                o: [
+                    {x: 'Emergency plumber and IT backup', p: 'Conservative', c: '6500 euros', s: 95, ty: 'conservative', f: {mg: -10, cs: 12, ss: 8, tm: 5}, r: 'Equipment saved, minimal downtime.'},
+                    {x: 'Plumber only', p: 'Balanced', c: '2000 euros', s: 75, ty: 'balanced', f: {mg: -3, cs: 6}, rf: {mg: -8, cs: -10, ss: -10}, r: 'Leak fixed, equipment safe.', rr: 'Servers damaged, data recovery needed.'},
+                    {x: 'DIY bucket solution', p: 'Risky', c: '50 euros', s: 55, ty: 'risky', f: {mg: -1, tm: 2}, rf: {mg: -10, cs: -10, ss: -10, tm: -8}, r: 'Temporary fix held until Monday.', rr: 'Complete server room flooded, major data loss.'}
+                ]
+            },
+            {
+                t: 'Elevator Breakdown',
+                d: 'Main elevator stuck between floors with 6 people inside. Emergency services called.',
+                c: false,
+                cat: 'maintenance',
+                o: [
+                    {x: 'Certified elevator technician', p: 'Conservative', c: '4000 euros', s: 95, ty: 'conservative', f: {mg: -7, cs: 8, tm: 4, ss: 3}, r: 'People rescued safely in 30 minutes.'},
+                    {x: 'Building maintenance first', p: 'Balanced', c: '500 euros', s: 75, ty: 'balanced', f: {mg: -1, cs: 4}, rf: {cs: -8, tm: -6, ss: -8}, r: 'Maintenance managed to fix it.', rr: 'Fire department had to cut people out.'},
+                    {x: 'Wait for fire department', p: 'Risky', c: '0 euros', s: 55, ty: 'risky', f: {cs: 2}, rf: {cs: -10, tm: -10, ss: -8}, r: 'Rescue completed in 2 hours.', rr: 'Traumatic 4-hour rescue operation.'}
+                ]
+            },
+            {
+                t: 'Pest Infestation',
+                d: 'Rodents spotted in kitchen area. Health inspector threatens unannounced visit.',
+                c: false,
+                cat: 'cleaning',
+                o: [
+                    {x: 'Professional extermination', p: 'Conservative', c: '3000 euros', s: 95, ty: 'conservative', f: {mg: -5, cs: 10, ss: 5}, r: 'Complete elimination and prevention plan.'},
+                    {x: 'Internal cleaning blitz', p: 'Balanced', c: '800 euros', s: 75, ty: 'balanced', f: {mg: -2, cs: 5, tm: 3}, rf: {cs: -6, ss: -8}, r: 'Problem contained for now.', rr: 'Infestation spread to other areas.'},
+                    {x: 'Set basic traps', p: 'Ignore', c: '100 euros', s: 25, ty: 'ignore', f: {mg: -1, cs: -1}, rf: {mg: -1, cs: -10, ss: -10, tm: -8}, r: 'Caught few mice this week.', rr: 'Health inspector issued violation notice.'}
+                ]
+            },
+            {
+                t: 'Staff Shortage Crisis',
+                d: 'Three cleaners called in sick with flu. Weekend corporate event needs full cleaning.',
+                c: false,
+                cat: 'relationships',
+                o: [
+                    {x: 'Hire temp agency staff', p: 'Conservative', c: '2500 euros', s: 95, ty: 'conservative', f: {mg: -4, cs: 8, tm: 2, sc: 3}, r: 'Event space pristine, client impressed.'},
+                    {x: 'Overtime for available staff', p: 'Balanced', c: '800 euros', s: 75, ty: 'balanced', f: {mg: -2, tm: 6, cs: 4}, rf: {tm: -8, cs: -5}, r: 'Team pulled together successfully.', rr: 'Staff exhausted, corners cut.'},
+                    {x: 'Minimal cleaning only', p: 'Ignore', c: '0 euros', s: 25, ty: 'ignore', f: {cs: -3, tm: -2}, rf: {cs: -10, ss: -10, sc: -6}, r: 'Event went ahead with basic setup.', rr: 'Client complained about cleanliness standards.'}
+                ]
+            },
+            {
+                t: 'Network Outage',
+                d: 'Internet down building-wide. Important client video conference scheduled in 2 hours.',
+                c: false,
+                cat: 'maintenance',
+                o: [
+                    {x: 'Emergency IT support', p: 'Conservative', c: '3500 euros', s: 95, ty: 'conservative', f: {mg: -6, cs: 12, ss: 6}, r: 'Network restored with time to spare.'},
+                    {x: 'Mobile hotspot solution', p: 'Balanced', c: '200 euros', s: 75, ty: 'balanced', f: {mg: -1, cs: 6}, rf: {cs: -8, ss: -5}, r: 'Conference proceeded via mobile connection.', rr: 'Poor connection quality embarrassed client.'},
+                    {x: 'Reschedule meeting', p: 'Risky', c: '0 euros', s: 55, ty: 'risky', f: {cs: 3}, rf: {cs: -10, ss: -8}, r: 'Client understanding about technical issues.', rr: 'Client questioned building reliability.'}
+                ]
+            },
+            {
+                t: 'Heating System Malfunction',
+                d: 'Boiler failure during winter cold snap. Office temperature dropping rapidly.',
+                c: false,
+                cat: 'maintenance',
+                o: [
+                    {x: 'Emergency boiler repair', p: 'Conservative', c: '4500 euros', s: 95, ty: 'conservative', f: {mg: -8, cs: 10, tm: 5}, r: 'Heat restored within 4 hours.'},
+                    {x: 'Portable heaters', p: 'Balanced', c: '1200 euros', s: 75, ty: 'balanced', f: {mg: -2, cs: 4}, rf: {cs: -6, tm: -8}, r: 'Temporary warmth for work areas.', rr: 'Insufficient heating, staff went home.'},
+                    {x: 'Blankets and hot drinks', p: 'Risky', c: '50 euros', s: 55, ty: 'risky', f: {mg: -1, tm: 3}, rf: {cs: -10, tm: -10, ss: -6}, r: 'Team spirit during adversity.', rr: 'Productivity collapsed, health concerns raised.'}
+                ]
+            },
+            {
+                t: 'Parking Lot Incident',
+                d: 'Fender-bender in company parking lot. Both parties claiming other driver at fault.',
+                c: false,
+                cat: 'relationships',
+                o: [
+                    {x: 'Security footage review', p: 'Conservative', c: '500 euros', s: 95, ty: 'conservative', f: {mg: -1, cs: 6, ss: 4}, r: 'Clear evidence resolved dispute fairly.'},
+                    {x: 'Mediate discussion', p: 'Balanced', c: '2 hours time', s: 75, ty: 'balanced', f: {ss: 3, tm: 2}, rf: {tm: -5, ss: -6}, r: 'Compromise reached between parties.', rr: 'Heated argument, HR involvement needed.'},
+                    {x: 'Let insurance handle it', p: 'Ignore', c: '0 euros', s: 25, ty: 'ignore', f: {}, rf: {tm: -8, ss: -8, cs: -4}, r: 'Parties sorted it out themselves.', rr: 'Ongoing workplace tension between employees.'}
+                ]
+            },
+            {
+                t: 'Fire Alarm Malfunction',
+                d: 'False alarms triggering every hour. Staff ignoring evacuation procedures. ⚠️ High-risk task: Failure may result in severe consequences, including termination.',
+                c: false,
+                cat: 'safety',
+                o: [
+                    {x: 'Emergency fire system repair', p: 'Conservative', c: '3500 euros', s: 100, ty: 'conservative', f: {mg: -6, cs: 8, ss: 8}, r: 'System fully repaired and tested.'},
+                    {x: 'Temporary disconnect zones', p: 'Balanced', c: '800 euros', s: 75, ty: 'balanced', f: {mg: -2, ss: 4}, rf: {ss: -10, cs: -5}, r: 'Selective disconnect stopped false alarms.', rr: 'Real fire risk in disconnected areas.'},
+                    {x: 'Staff memo about ignoring', p: 'Ignore', c: '0 euros', s: 25, ty: 'ignore', f: {}, rf: {ss: -10, cs: -8, tm: -6}, r: 'Staff followed memo temporarily.', rr: 'Fire marshal issued serious violation.'}
+                ]
+            },
+            {
+                t: 'Vendor Payment Dispute',
+                d: 'Cleaning contractor threatening to stop services over late payment invoice.',
+                c: false,
+                cat: 'relationships',
+                o: [
+                    {x: 'Immediate payment resolution', p: 'Conservative', c: '8000 euros', s: 95, ty: 'conservative', f: {mg: -3, sc: 12, cs: 4}, r: 'Relationship restored, service continued.'},
+                    {x: 'Negotiate payment plan', p: 'Balanced', c: '2000 euros', s: 75, ty: 'balanced', f: {mg: -2, sc: 6}, rf: {mg: -2, sc: -8, cs: -6}, r: 'Agreed to monthly payment schedule.', rr: 'Contractor reduced service quality.'},
+                    {x: 'Find cheaper contractor', p: 'Risky', c: '1000 euros', s: 55, ty: 'risky', f: {mg: 2}, rf: {mg: -1, sc: -10, cs: -8, ss: -8}, r: 'New contractor started immediately.', rr: 'Service disruption, quality issues.'}
+                ]
+            },
+            {
+                t: 'Workplace Harassment Report',
+                d: 'Employee reports inappropriate behavior from contractor staff member.',
+                c: false,
+                cat: 'relationships',
+                o: [
+                    {x: 'Full investigation protocol', p: 'Conservative', c: '3000 euros', s: 95, ty: 'conservative', f: {mg: -5, cs: 8, tm: 6, ss: 8}, r: 'Thorough investigation, appropriate action taken.'},
+                    {x: 'Direct discussion with contractor', p: 'Balanced', c: '500 euros', s: 75, ty: 'balanced', f: {mg: -1, tm: 4, sc: 3}, rf: {tm: -10, ss: -10}, r: 'Contractor addressed issue immediately.', rr: 'Inadequate response, employee filed formal complaint.'},
+                    {x: 'Informal warning only', p: 'Ignore', c: '0 euros', s: 25, ty: 'ignore', f: {}, rf: {tm: -10, ss: -10, cs: -10}, r: 'Issue seemed to resolve quietly.', rr: 'Employee contacted external authorities.'}
+                ]
+            },
+            {
+                t: 'Equipment Theft',
+                d: 'Laptop and projector missing from conference room. Security footage shows gaps. ⚠️ High-risk task: Failure may result in severe consequences, including termination.',
+                c: false,
+                cat: 'safety',
+                o: [
+                    {x: 'Police report and security upgrade', p: 'Conservative', c: '5000 euros', s: 100, ty: 'conservative', f: {mg: -8, cs: 6, ss: 10}, r: 'Enhanced security, theft investigation ongoing.'},
+                    {x: 'Internal investigation first', p: 'Balanced', c: '1000 euros', s: 75, ty: 'balanced', f: {mg: -2, ss: 4}, rf: {ss: -8, tm: -6}, r: 'Identified security weaknesses.', rr: 'No recovery, staff morale affected.'},
+                    {x: 'Replace equipment only', p: 'Ignore', c: '2000 euros', s: 25, ty: 'ignore', f: {mg: -3}, rf: {mg: -3, ss: -10, tm: -8, cs: -5}, r: 'Operations continued normally.', rr: 'More thefts occurred, staff feel unsafe.'}
+                ]
+            },
+            {
+                t: 'Chemical Spill in Storage',
+                d: 'Cleaning chemicals mixed accidentally, creating toxic fumes. Area evacuated. ⚠️ High-risk task: Failure may result in severe consequences, including termination.',
+                c: true,
+                cat: 'safety',
+                o: [
+                    {x: 'Hazmat team and safety audit', p: 'Conservative', c: '6000 euros', s: 100, ty: 'conservative', f: {mg: -10, cs: 8, ss: 10, tm: 4}, r: 'Professional cleanup, comprehensive safety review.'},
+                    {x: 'Ventilation and basic cleanup', p: 'Balanced', c: '1500 euros', s: 75, ty: 'balanced', f: {mg: -3, ss: 4}, rf: {ss: -10, tm: -8}, r: 'Area cleared safely for use.', rr: 'Residual chemical concerns, staff worried.'},
+                    {x: 'Wait for natural dissipation', p: 'Risky', c: '0 euros', s: 55, ty: 'risky', f: {}, rf: {ss: -10, tm: -10, cs: -10}, r: 'Fumes cleared after weekend.', rr: 'Health complaints, regulatory investigation.'}
+                ],
+                criticalFailureMessage: 'A major chemical exposure accident resulted in hospitalizations and environmental damage. As the Facility Manager, you are held responsible and immediately fired. Game over.'
+            },
+            {
+                t: 'Roof Leak During Storm',
+                d: 'Heavy rain causing multiple leaks. Water damaging ceiling tiles and equipment.',
+                c: false,
+                cat: 'maintenance',
+                o: [
+                    {x: 'Emergency roofing contractor', p: 'Conservative', c: '7000 euros', s: 95, ty: 'conservative', f: {mg: -10, cs: 10, ss: 6}, r: 'Temporary patches, full repair scheduled.'},
+                    {x: 'Tarps and bucket system', p: 'Balanced', c: '500 euros', s: 75, ty: 'balanced', f: {mg: -1, cs: 3}, rf: {cs: -8, ss: -6}, r: 'Contained water damage effectively.', rr: 'Multiple ceiling tiles collapsed.'},
+                    {x: 'Close affected areas', p: 'Risky', c: '0 euros', s: 55, ty: 'risky', f: {}, rf: {cs: -10, ss: -8, mg: -5}, r: 'Isolated damage to one floor.', rr: 'Water damage spread to electrical systems.'}
+                ]
+            },
+            {
+                t: 'Client VIP Visit Preparation',
+                d: 'CEO of major client visiting tomorrow for contract renewal meeting. Building needs to impress.',
+                c: false,
+                cat: 'cleaning',
+                o: [
+                    {x: 'Premium deep cleaning service', p: 'Conservative', c: '4000 euros', s: 95, ty: 'conservative', f: {mg: -7, cs: 15, ss: 8}, r: 'Building spotless, CEO extremely impressed.'},
+                    {x: 'Focus on visible areas only', p: 'Balanced', c: '1500 euros', s: 75, ty: 'balanced', f: {mg: -3, cs: 8}, rf: {cs: -5, ss: -3}, r: 'Meeting areas perfect, good impression.', rr: 'CEO noticed neglected areas.'},
+                    {x: 'Standard cleaning schedule', p: 'Ignore', c: '0 euros', s: 25, ty: 'ignore', f: {}, rf: {cs: -10, ss: -10}, r: 'Building acceptable for business meeting.', rr: 'CEO unimpressed, questioned standards.'}
+                ]
+            },
+            {
+                t: 'Team Morale Crisis',
+                d: 'Several staff members considering resignation due to workload and low recognition.',
+                c: false,
+                cat: 'relationships',
+                o: [
+                    {x: 'Team building and bonuses', p: 'Conservative', c: '3500 euros', s: 95, ty: 'conservative', f: {mg: -6, tm: 15, cs: 4}, r: 'Team motivation restored, retention improved.'},
+                    {x: 'Open discussion meeting', p: 'Balanced', c: '200 euros', s: 75, ty: 'balanced', f: {mg: -1, tm: 8}, rf: {tm: -6, cs: -4}, r: 'Staff felt heard, some improvements made.', rr: 'Meeting became complaint session.'},
+                    {x: 'Send motivational email', p: 'Ignore', c: '0 euros', s: 25, ty: 'ignore', f: {}, rf: {tm: -10, cs: -8, sc: -6}, r: 'Temporary boost in team spirit.', rr: 'Three resignations submitted this week.'}
+                ]
+            },
+            {
+                t: 'Energy Audit Findings',
+                d: 'Utility company audit reveals 40% higher consumption than similar buildings. Cost concerns raised.',
+                c: false,
+                cat: 'maintenance',
+                o: [
+                    {x: 'Comprehensive efficiency upgrades', p: 'Conservative', c: '15000 euros', s: 95, ty: 'conservative', f: {mg: 8, cs: 6, ss: 8}, r: 'Significant long-term savings, improved sustainability.'},
+                    {x: 'Basic lighting and HVAC adjustments', p: 'Balanced', c: '3000 euros', s: 75, ty: 'balanced', f: {mg: 3, cs: 2}, rf: {mg: -2, ss: -4}, r: 'Moderate energy savings achieved.', rr: 'Minimal impact, client still concerned.'},
+                    {x: 'Change thermostat settings only', p: 'Ignore', c: '0 euros', s: 25, ty: 'ignore', f: {mg: 1}, rf: {cs: -8, ss: -8, tm: -5}, r: 'Small reduction in utility bills.', rr: 'Staff complained about uncomfortable temperatures.'}
+                ]
+            },
+            {
+                t: 'Lighting System Failure',
+                d: 'Multiple lights flickering and failing in key areas, causing productivity issues.',
+                c: false,
+                cat: 'maintenance',
+                o: [
+                    {x: 'Hire electrician for full replacement', p: 'Conservative', c: '4000 euros', s: 95, ty: 'conservative', f: {mg: -7, cs: 8, ss: 4}, r: 'Lighting fully upgraded and reliable.'},
+                    {x: 'Replace bulbs with team help', p: 'Balanced', c: '1000 euros', s: 75, ty: 'balanced', f: {mg: -2, cs: 5, tm: 3}, rf: {cs: -6, tm: -5}, r: 'Lights fixed temporarily.', rr: 'Electrical short caused further outage.'},
+                    {x: 'Use desk lamps as workaround', p: 'Risky', c: '200 euros', s: 55, ty: 'risky', f: {mg: -1}, rf: {cs: -10, ss: -8, tm: -6}, r: 'Staff adapted quickly.', rr: 'Safety concerns raised due to dim lighting.'}
+                ]
+            },
+            {
+                t: 'Plumbing Blockage Crisis',
+                d: 'Sinks and toilets backing up in restrooms, leading to unsanitary conditions.',
+                c: true,
+                cat: 'maintenance',
+                o: [
+                    {x: 'Call professional plumbers immediately', p: 'Conservative', c: '5000 euros', s: 95, ty: 'conservative', f: {mg: -8, cs: 10, ss: 5}, r: 'Blockage cleared, preventive measures installed.'},
+                    {x: 'Attempt in-house unclogging', p: 'Balanced', c: '800 euros', s: 75, ty: 'balanced', f: {mg: -3, cs: 6}, rf: {mg: -3, cs: -8}, r: 'Issue resolved by team.', rr: 'Worsened blockage, overflow occurred.'},
+                    {x: 'Limit restroom access', p: 'Ignore', c: '0 euros', s: 25, ty: 'ignore', f: {cs: -2}, rf: {cs: -10, tm: -8, ss: -8}, r: 'Temporary measure held.', rr: 'Health complaints and client dissatisfaction.'}
+                ]
+            },
+            {
+                t: 'Equipment Breakdown in Gym',
+                d: 'Treadmill and other fitness equipment malfunctioning in employee gym area.',
+                c: false,
+                cat: 'maintenance',
+                o: [
+                    {x: 'Full service contract renewal', p: 'Conservative', c: '3000 euros', s: 95, ty: 'conservative', f: {mg: -5, tm: 8, cs: 4}, r: 'Equipment repaired and maintained professionally.'},
+                    {x: 'Spot repairs by staff', p: 'Balanced', c: '1000 euros', s: 75, ty: 'balanced', f: {mg: -2, tm: 5}, rf: {tm: -6, cs: -4}, r: 'Basic functionality restored.', rr: 'Further breakdowns occurred.'},
+                    {x: 'Close gym temporarily', p: 'Risky', c: '0 euros', s: 55, ty: 'risky', f: {}, rf: {tm: -10, cs: -8}, r: 'No incidents during closure.', rr: 'Staff morale dropped due to lost amenity.'}
+                ]
+            },
+            {
+                t: 'Waste Management Overflow',
+                d: 'Trash bins overflowing, attracting pests and causing odor complaints.',
+                c: false,
+                cat: 'cleaning',
+                o: [
+                    {x: 'Hire additional waste removal service', p: 'Conservative', c: '2000 euros', s: 95, ty: 'conservative', f: {mg: -4, cs: 8, sc: 3}, r: 'Waste cleared, schedule improved.'},
+                    {x: 'Extra cleaning shifts', p: 'Balanced', c: '800 euros', s: 75, ty: 'balanced', f: {mg: -2, cs: 5, tm: 2}, rf: {cs: -5, tm: -4}, r: 'Overflow managed effectively.', rr: 'Pests appeared anyway.'},
+                    {x: 'Ignore until regular pickup', p: 'Ignore', c: '0 euros', s: 25, ty: 'ignore', f: {cs: -1}, rf: {cs: -10, ss: -8}, r: 'Pickup arrived in time.', rr: 'Odor led to formal complaints.'}
+                ]
+            },
+            {
+                t: 'Floor Slip Hazard',
+                d: 'Wet floors after cleaning causing multiple near-miss slips. ⚠️ High-risk task: Failure may result in severe consequences, including termination.',
+                c: false,
+                cat: 'cleaning',
+                o: [
+                    {x: 'Install safety signage and mats', p: 'Conservative', c: '1500 euros', s: 100, ty: 'conservative', f: {mg: -3, ss: 6, cs: 4}, r: 'Hazards mitigated, no incidents.'},
+                    {x: 'Staff monitoring during drying', p: 'Balanced', c: '500 euros', s: 75, ty: 'balanced', f: {mg: -1, ss: 3, tm: 2}, rf: {ss: -5, tm: -3}, r: 'Floors dried safely.', rr: 'Slip occurred during monitoring.'},
+                    {x: 'Proceed with standard cleaning', p: 'Ignore', c: '0 euros', s: 25, ty: 'ignore', f: {}, rf: {ss: -10, cs: -8, tm: -6}, r: 'No reported slips.', rr: 'Injury reported, liability concerns.'}
+                ]
+            },
+            {
+                t: 'Graffiti Vandalism',
+                d: 'Exterior walls defaced with graffiti, affecting building appearance.',
+                c: false,
+                cat: 'cleaning',
+                o: [
+                    {x: 'Professional removal and coating', p: 'Conservative', c: '2500 euros', s: 95, ty: 'conservative', f: {mg: -4, cs: 8, ss: 5}, r: 'Walls restored and protected.'},
+                    {x: 'Team paint over', p: 'Balanced', c: '600 euros', s: 75, ty: 'balanced', f: {mg: -1, cs: 4}, rf: {cs: -6, ss: -4}, r: 'Graffiti covered adequately.', rr: 'Poor job, visible remnants.'},
+                    {x: 'Leave until it fades', p: 'Ignore', c: '0 euros', s: 25, ty: 'ignore', f: {cs: -1}, rf: {cs: -10, ss: -8}, r: 'Minimal client notice.', rr: 'Client complained about image.'}
+                ]
+            },
+            {
+                t: 'Dust Accumulation Complaint',
+                d: 'High dust levels in air vents affecting air quality and employee health.',
+                c: false,
+                cat: 'cleaning',
+                o: [
+                    {x: 'Professional duct cleaning', p: 'Conservative', c: '3000 euros', s: 95, ty: 'conservative', f: {mg: -5, cs: 10, tm: 4}, r: 'Air quality improved significantly.'},
+                    {x: 'Filter replacement only', p: 'Balanced', c: '800 euros', s: 75, ty: 'balanced', f: {mg: -2, cs: 5}, rf: {cs: -5, tm: -4}, r: 'Dust reduced temporarily.', rr: 'Complaints persisted.'},
+                    {x: 'Increase regular dusting', p: 'Ignore', c: '0 euros', s: 25, ty: 'ignore', f: {cs: -1}, rf: {cs: -10, tm: -8}, r: 'Minor improvement noted.', rr: 'Health issues reported.'}
+                ]
+            },
+            {
+                t: 'Budget Constraint Meeting',
+                d: 'Internal stakeholders demanding cost cuts in facility operations.',
+                c: false,
+                cat: 'relationships',
+                o: [
+                    {x: 'Present detailed efficiency plan', p: 'Conservative', c: '1000 euros', s: 95, ty: 'conservative', f: {mg: 5, ss: 8, cs: 3}, r: 'Cuts approved with minimal impact.'},
+                    {x: 'Negotiate partial reductions', p: 'Balanced', c: '500 euros', s: 75, ty: 'balanced', f: {mg: 2, ss: 4}, rf: {mg: -3, ss: -5}, r: 'Balanced agreement reached.', rr: 'Deeper cuts forced.'},
+                    {x: 'Resist changes', p: 'Ignore', c: '0 euros', s: 25, ty: 'ignore', f: {}, rf: {ss: -10, cs: -6}, r: 'Status quo maintained.', rr: 'Strained relations with stakeholders.'}
+                ]
+            },
+            {
+                t: 'Staff Training Shortfall',
+                d: 'Team lacks certification for new safety regulations, audit impending.',
+                c: false,
+                cat: 'relationships',
+                o: [
+                    {x: 'Organize certified training sessions', p: 'Conservative', c: '4000 euros', s: 95, ty: 'conservative', f: {mg: -6, tm: 10, ss: 5}, r: 'Team fully certified ahead of audit.'},
+                    {x: 'Online self-paced courses', p: 'Balanced', c: '1500 euros', s: 75, ty: 'balanced', f: {mg: -3, tm: 6}, rf: {tm: -5, ss: -4}, r: 'Most staff completed training.', rr: 'Some failed to comply.'},
+                    {x: 'Postpone training', p: 'Ignore', c: '0 euros', s: 25, ty: 'ignore', f: {}, rf: {tm: -8, ss: -10}, r: 'Audit delayed.', rr: 'Failed audit, fines imposed.'}
+                ]
+            },
+            {
+                t: 'Client Feedback Survey Low Scores',
+                d: 'Recent survey shows dissatisfaction with facility services.',
+                c: false,
+                cat: 'relationships',
+                o: [
+                    {x: 'Implement comprehensive improvement plan', p: 'Conservative', c: '5000 euros', s: 95, ty: 'conservative', f: {mg: -8, cs: 12, ss: 6}, r: 'Scores improved in follow-up.'},
+                    {x: 'Address top complaints only', p: 'Balanced', c: '2000 euros', s: 75, ty: 'balanced', f: {mg: -3, cs: 6}, rf: {cs: -5, ss: -4}, r: 'Partial satisfaction gains.', rr: 'Underlying issues persisted.'},
+                    {x: 'Monitor without action', p: 'Ignore', c: '0 euros', s: 25, ty: 'ignore', f: {cs: -1}, rf: {cs: -10, ss: -8}, r: 'Scores stabilized.', rr: 'Further decline in feedback.'}
+                ]
+            },
+            {
+                t: 'Fire Hazard Inspection Failure',
+                d: 'Inspector finds cluttered exits and outdated extinguishers. ⚠️ High-risk task: Failure may result in severe consequences, including termination.',
+                c: true,
+                cat: 'safety',
+                o: [
+                    {x: 'Immediate compliance upgrades', p: 'Conservative', c: '6000 euros', s: 100, ty: 'conservative', f: {mg: -10, ss: 12, cs: 5}, r: 'Passed re-inspection with praise.'},
+                    {x: 'Basic fixes and staff training', p: 'Balanced', c: '2000 euros', s: 75, ty: 'balanced', f: {mg: -3, ss: 6}, rf: {ss: -8, cs: -5}, r: 'Issues addressed minimally.', rr: 'Failed re-inspection.'},
+                    {x: 'Appeal findings', p: 'Risky', c: '0 euros', s: 55, ty: 'risky', f: {}, rf: {ss: -10, cs: -8}, r: 'Appeal successful.', rr: 'Fines and shutdown threat.'}
+                ],
+                criticalFailureMessage: 'A critical fire hazard led to a severe incident. As the Facility Manager, you are held responsible and immediately fired. Game over.'
+            },
+            {
+                t: 'Electrical Hazard Exposure',
+                d: 'Exposed wiring discovered in common areas, risk of shock. ⚠️ High-risk task: Failure may result in severe consequences, including termination.',
+                c: false,
+                cat: 'safety',
+                o: [
+                    {x: 'Full electrical audit and repair', p: 'Conservative', c: '4500 euros', s: 100, ty: 'conservative', f: {mg: -7, ss: 10, tm: 4}, r: 'All hazards eliminated.'},
+                    {x: 'Temporary insulation fixes', p: 'Balanced', c: '1500 euros', s: 75, ty: 'balanced', f: {mg: -3, ss: 5}, rf: {ss: -6, tm: -5}, r: 'Immediate risks covered.', rr: 'Incident occurred during fix.'},
+                    {x: 'Cord off area', p: 'Ignore', c: '0 euros', s: 25, ty: 'ignore', f: {ss: -1}, rf: {ss: -10, cs: -8}, r: 'No incidents reported.', rr: 'Shock injury to staff.'}
+                ]
+            },
+            {
+                t: 'Slip and Fall Incident',
+                d: 'Employee slipped on wet floor, minor injury reported. ⚠️ High-risk task: Failure may result in severe consequences, including termination.',
+                c: false,
+                cat: 'safety',
+                o: [
+                    {x: 'Install non-slip flooring', p: 'Conservative', c: '5000 euros', s: 100, ty: 'conservative', f: {mg: -8, ss: 8, cs: 4}, r: 'Preventive measures in place.'},
+                    {x: 'Add warning signs and mats', p: 'Balanced', c: '1000 euros', s: 75, ty: 'balanced', f: {mg: -2, ss: 5}, rf: {ss: -5, cs: -4}, r: 'Incident handled, no repeat.', rr: 'Another slip occurred.'},
+                    {x: 'Handle claim internally', p: 'Ignore', c: '0 euros', s: 25, ty: 'ignore', f: {}, rf: {ss: -10, tm: -8}, r: 'Claim resolved quietly.', rr: 'Workers comp escalation.'}
+                ]
+            },
+            {
+                t: 'Sustainability Initiative Pushback',
+                d: 'Stakeholders resisting green upgrades due to high initial costs.',
+                c: false,
+                cat: 'maintenance',
+                o: [
+                    {x: 'Pilot program with data', p: 'Conservative', c: '6000 euros', s: 95, ty: 'conservative', f: {mg: 6, ss: 8, cs: 4}, r: 'Approval gained with evidence.'},
+                    {x: 'Phased implementation', p: 'Balanced', c: '3000 euros', s: 75, ty: 'balanced', f: {mg: 3, ss: 5}, rf: {mg: -4, ss: -5}, r: 'Partial adoption.', rr: 'Initiative stalled.'},
+                    {x: 'Drop the proposal', p: 'Ignore', c: '0 euros', s: 25, ty: 'ignore', f: {}, rf: {ss: -8, cs: -6}, r: 'No changes made.', rr: 'Missed sustainability goals.'}
+                ]
+            },
+            // Rare positive for Margin
+            {
+                t: 'Preventive Maintenance Contract with Major Client',
+                d: 'A unique opportunity to increase revenue with a renovation project. How do you proceed?',
+                c: false,
+                cat: 'maintenance',
+                rare: true,
+                o: [
+                    {x: 'Hire a trusted company with fixed budget.', p: 'Conservative', c: '5000 euros', s: 95, ty: 'conservative', f: {mg: 3}, r: 'Project completed within budget, with modest profit.'},
+                    {x: 'Lead the project internally with external consultants.', p: 'Balanced', c: '3000 euros', s: 75, ty: 'balanced', f: {mg: 7}, rf: {mg: 2}, r: 'Team delivered a quality project, increasing revenue.', rr: 'Delays raised costs, reducing expected profit.'},
+                    {x: 'Bet on an innovative design with premium materials.', p: 'Risky', c: '8000 euros', s: 55, ty: 'risky', f: {mg: 15}, rf: {mg: 0}, r: 'The design impressed the client, generating exceptional profit.', rr: 'The client rejected the expensive design, no financial return.'}
+                ]
+            },
+            {
+                t: 'Offer to Optimize Building Energy Consumption',
+                d: 'An opportunity to increase margin through energy optimization. How to proceed?',
+                c: false,
+                cat: 'maintenance',
+                rare: true,
+                o: [
+                    {x: 'Implement basic economy measures.', p: 'Conservative', c: '4000 euros', s: 95, ty: 'conservative', f: {mg: 4}, r: 'Modest savings achieved.'},
+                    {x: 'Adopt intermediate technologies.', p: 'Balanced', c: '2500 euros', s: 75, ty: 'balanced', f: {mg: 8}, rf: {mg: 3}, r: 'Successful optimizations.', rr: 'Costs slightly above expected.'},
+                    {x: 'Invest in advanced solutions.', p: 'Risky', c: '6000 euros', s: 55, ty: 'risky', f: {mg: 14}, rf: {mg: 0}, r: 'Significant savings.', rr: 'No return due to technical failures.'}
+                ]
+            },
+            {
+                t: 'Proposal to Manage Corporate Event in the Building',
+                d: 'Opportunity to manage a corporate event and increase margin. How to proceed?',
+                c: false,
+                cat: 'relationships',
+                rare: true,
+                o: [
+                    {x: 'Plan with known suppliers.', p: 'Conservative', c: '3500 euros', s: 95, ty: 'conservative', f: {mg: 5}, r: 'Event well managed with modest profit.'},
+                    {x: 'Innovate with personalized elements.', p: 'Balanced', c: '2000 euros', s: 75, ty: 'balanced', f: {mg: 7}, rf: {mg: 2}, r: 'Impressive event.', rr: 'Some logistical problems.'},
+                    {x: 'Bet on a premium event.', p: 'Risky', c: '5000 euros', s: 55, ty: 'risky', f: {mg: 12}, rf: {mg: 0}, r: 'Resounding success.', rr: 'Client dissatisfied with costs.'}
+                ]
+            },
+            {
+                t: 'Opportunity to Bid for New Services Contract',
+                d: 'Open bid for new contract. How to participate to increase margin?',
+                c: false,
+                cat: 'relationships',
+                rare: true,
+                o: [
+                    {x: 'Submit conservative proposal.', p: 'Conservative', c: '4500 euros', s: 95, ty: 'conservative', f: {mg: 5}, r: 'Contract won with stable profit.'},
+                    {x: 'Offer with balanced innovations.', p: 'Balanced', c: '2800 euros', s: 75, ty: 'balanced', f: {mg: 9}, rf: {mg: 3}, r: 'Victory with good return.', rr: 'Partial loss of margin.'},
+                    {x: 'Aggressive and innovative proposal.', p: 'Risky', c: '7000 euros', s: 55, ty: 'risky', f: {mg: 15}, rf: {mg: 0}, r: 'Great victory.', rr: 'Bid lost.'}
+                ]
+            },
+            {
+                t: 'Urgent Roof Repair Request',
+                d: 'The client requests that a roof repair be done today due to rain forecast. Involves working at height with fall risk. ⚠️ High-risk task: Failure may result in severe consequences, including termination.',
+                c: true,
+                cat: 'safety',
+                o: [
+                    {x: 'Issue Permit to Work (PTW) with specialized team and all safety equipment verified', p: 'Conservative', c: '5000 euros', s: 100, ty: 'conservative', f: {mg: -8, cs: 5}, r: 'Work completed with total safety, client satisfied despite the cost.'},
+                    {x: 'Proceed with minimal safety measures, like basic harnesses without full verification', p: 'Balanced', c: '2000 euros', s: 75, ty: 'balanced', f: {mg: -3, cs: 8}, rf: {mg: -3, cs: -6, tm: -4}, r: 'Repair successful without incidents.', rr: 'Equipment failure caused minor injury.'},
+                    {x: 'Hire company claiming to be accredited without verifying credentials', p: 'Risky', c: '1000 euros', s: 55, ty: 'risky', f: {mg: -1, cs: 6}, rf: {mg: -1, cs: -10, ss: -5}, r: 'Work quick and cheap.', rr: 'Unqualified company caused error.'}
+                ],
+                criticalFailureMessage: 'A severe fall accident occurred during the roof repair, leading to fatalities. As the Facility Manager, you are held responsible and immediately fired. Game over.'
+            },
+            {
+                t: 'Confined Space Cleaning',
+                d: 'Need to clean a confined storage tank. Risk of asphyxiation or intoxication due to lack of ventilation. ⚠️ High-risk task: Failure may result in severe consequences, including termination.',
+                c: true,
+                cat: 'safety',
+                o: [
+                    {x: 'Issue PTW with gas monitoring, trained team and breathing equipment', p: 'Conservative', c: '6000 euros', s: 100, ty: 'conservative', f: {mg: -9, tm: 6}, r: 'Safe cleaning, team protected.'},
+                    {x: 'Proceed with basic ventilation and minimal checks', p: 'Balanced', c: '2500 euros', s: 75, ty: 'balanced', f: {mg: -4, tm: 5}, rf: {mg: -4, tm: -5, cs: -3}, r: 'Work completed without problems.', rr: 'Mild intoxication occurred.'},
+                    {x: 'Ignore protocols and enter quickly to minimize time', p: 'Risky', c: '500 euros', s: 55, ty: 'risky', f: {mg: -1, cs: 4}, rf: {mg: -1, cs: -8, tm: -7}, r: 'Quick cleaning.', rr: 'Lack of air caused panic.'}
+                ],
+                criticalFailureMessage: 'A serious asphyxiation accident happened in the confined space, resulting in loss of life. As the Facility Manager, you are held responsible and immediately fired. Game over.'
+            },
+            {
+                t: 'High Voltage Electrical Panel Repair',
+                d: 'Failure in high voltage electrical panel requires immediate intervention. Risk of electrocution. ⚠️ High-risk task: Failure may result in severe consequences, including termination.',
+                c: true,
+                cat: 'safety',
+                o: [
+                    {x: 'Issue PTW with certified electricians, power off and full PPE', p: 'Conservative', c: '4000 euros', s: 100, ty: 'conservative', f: {mg: -7, ss: 7}, r: 'Safe repair, no extra downtime.'},
+                    {x: 'Proceed with basic tools and minimal precautions', p: 'Balanced', c: '1500 euros', s: 75, ty: 'balanced', f: {mg: -3, ss: 5}, rf: {mg: -3, ss: -6, tm: -4}, r: 'Panel repaired.', rr: 'Minor electric shock.'},
+                    {x: 'Use unverified subcontractor for speed', p: 'Risky', c: '800 euros', s: 55, ty: 'risky', f: {mg: -1, ss: 4}, rf: {mg: -1, ss: -8, cs: -5}, r: 'Quick and economical.', rr: 'Error by subcontractor.'}
+                ],
+                criticalFailureMessage: 'A fatal electrocution accident occurred during the repair. As the Facility Manager, you are held responsible and immediately fired. Game over.'
+            },
+            {
+                t: 'Heavy Equipment Movement',
+                d: 'Need to move heavy machinery to new location. Risk of crushing or falling. ⚠️ High-risk task: Failure may result in severe consequences, including termination.',
+                c: true,
+                cat: 'safety',
+                o: [
+                    {x: 'Issue PTW with certified crane and trained operators', p: 'Conservative', c: '5500 euros', s: 100, ty: 'conservative', f: {mg: -8, cs: 6}, r: 'Perfect movement, no risks.'},
+                    {x: 'Use manual equipment with minimal rigging', p: 'Balanced', c: '2000 euros', s: 75, ty: 'balanced', f: {mg: -4, cs: 5}, rf: {mg: -4, cs: -7, tm: -5}, r: 'Load moved successfully.', rr: 'Slip caused minor damage.'},
+                    {x: 'Hire external team without verifying certificates', p: 'Risky', c: '1200 euros', s: 55, ty: 'risky', f: {mg: -3, cs: 4}, rf: {mg: -3, cs: -9, ss: -6}, r: 'Moved quickly.', rr: 'Rigging failure.'}
+                ],
+                criticalFailureMessage: 'A crushing accident involving heavy equipment led to severe injuries. As the Facility Manager, you are held responsible and immediately fired. Game over.'
+            },
+            {
+                t: 'Hazardous Chemicals Handling',
+                d: 'Work involves toxic chemicals for industrial pipe cleaning. Risk of chemical exposure. ⚠️ High-risk task: Failure may result in severe consequences, including termination.',
+                c: true,
+                cat: 'safety',
+                o: [
+                    {x: 'Issue PTW with protective suits, monitoring and specialized team', p: 'Conservative', c: '4500 euros', s: 100, ty: 'conservative', f: {mg: -7, tm: 5}, r: 'Safe cleaning, no exposure.'},
+                    {x: 'Use basic masks and minimal procedures', p: 'Balanced', c: '1800 euros', s: 75, ty: 'balanced', f: {mg: -3, tm: 4}, rf: {mg: -3, tm: -6, cs: -4}, r: 'Work completed.', rr: 'Mild exposure.'},
+                    {x: 'Subcontract without verifying chemical training', p: 'Risky', c: '900 euros', s: 55, ty: 'risky', f: {mg: -2, tm: 3}, rf: {mg: -2, tm: -8, ss: -5}, r: 'Quick and cheap.', rr: 'Chemical leak.'}
+                ],
+                criticalFailureMessage: 'A major chemical exposure accident resulted in hospitalizations and environmental damage. As the Facility Manager, you are held responsible and immediately fired. Game over.'
+            },
+            // New events for Subcontractor Satisfaction
+            {
+                t: 'Subcontractor Incentive Program',
+                d: 'Opportunity to boost subcontractor satisfaction with incentives.',
+                c: false,
+                cat: 'relationships',
+                o: [
+                    {x: 'Hire consultant for program', p: 'Conservative', c: '3000 euros', s: 95, ty: 'conservative', f: {mg: -5, sc: 12}, r: 'Program successful.'},
+                    {x: 'Internal team meeting', p: 'Balanced', c: '500 euros', s: 75, ty: 'balanced', f: {mg: -1, sc: 6}, rf: {sc: -8}, r: 'Good response.', rr: 'Limited effect.'},
+                    {x: 'Ignore opportunity', p: 'Ignore', c: '0 euros', s: 25, ty: 'ignore', f: {}, rf: {sc: -10}, r: 'No change.', rr: 'Morale drop.'}
+                ]
+            },
+            {
+                t: 'Subcontractor Payment Delay',
+                d: 'Subcontractors complaining about late payments.',
+                c: false,
+                cat: 'relationships',
+                o: [
+                    {x: 'Immediate payment with bonus', p: 'Conservative', c: '8000 euros', s: 95, ty: 'conservative', f: {mg: -3, sc: 12}, r: 'Relations improved.'},
+                    {x: 'Negotiate plan', p: 'Balanced', c: '0 euros', s: 75, ty: 'balanced', f: {sc: 6}, rf: {sc: -8, cs: -5}, r: 'Agreed plan.', rr: 'Dissatisfaction.'},
+                    {x: 'Find new subcontractors', p: 'Risky', c: '1000 euros', s: 55, ty: 'risky', f: {mg: 2, sc: 4}, rf: {mg: -1, sc: -10}, r: 'Better terms.', rr: 'Disruption.'}
+                ]
+            },
+            {
+                t: 'Subcontractor Training Session',
+                d: 'Chance to train subcontractors for better performance.',
+                c: false,
+                cat: 'relationships',
+                o: [
+                    {x: 'Hire external trainer', p: 'Conservative', c: '4000 euros', s: 95, ty: 'conservative', f: {mg: -6, sc: 10, tm: 4}, r: 'Training success.'},
+                    {x: 'Team-led session', p: 'Balanced', c: '0 euros', s: 75, ty: 'balanced', f: {sc: 5, tm: 3}, rf: {sc: -6}, r: 'Good session.', rr: 'Ineffective.'},
+                    {x: 'Skip training', p: 'Ignore', c: '0 euros', s: 25, ty: 'ignore', f: {}, rf: {sc: -8, cs: -5}, r: 'No issue.', rr: 'Performance drop.'}
+                ]
+            },
+            // New events for Internal Stakeholders
+            {
+                t: 'Stakeholder Budget Review',
+                d: 'Internal stakeholders request budget review.',
+                c: false,
+                cat: 'relationships',
+                o: [
+                    {x: 'Hire auditor', p: 'Conservative', c: '5000 euros', s: 95, ty: 'conservative', f: {mg: -8, ss: 10}, r: 'Positive review.'},
+                    {x: 'Internal team review', p: 'Balanced', c: '0 euros', s: 75, ty: 'balanced', f: {ss: 5}, rf: {ss: -6}, r: 'Acceptable.', rr: 'Issues found.'},
+                    {x: 'Postpone review', p: 'Risky', c: '0 euros', s: 55, ty: 'risky', f: {ss: 2}, rf: {ss: -10}, r: 'Delayed.', rr: 'Trust loss.'}
+                ]
+            },
+            {
+                t: 'Stakeholder Alignment Meeting',
+                d: 'Meeting to align with internal stakeholders.',
+                c: false,
+                cat: 'relationships',
+                o: [
+                    {x: 'Hire facilitator', p: 'Conservative', c: '2000 euros', s: 95, ty: 'conservative', f: {mg: -4, ss: 8}, r: 'Alignment achieved.'},
+                    {x: 'Team-led meeting', p: 'Balanced', c: '0 euros', s: 75, ty: 'balanced', f: {ss: 4}, rf: {ss: -5}, r: 'Productive.', rr: 'Disagreements.'},
+                    {x: 'Cancel meeting', p: 'Ignore', c: '0 euros', s: 25, ty: 'ignore', f: {}, rf: {ss: -8}, r: 'No immediate issue.', rr: 'Relations strained.'}
+                ]
+            },
+            {
+                t: 'Internal Audit Surprise',
+                d: 'Surprise audit from internal stakeholders.',
+                c: false,
+                cat: 'relationships',
+                o: [
+                    {x: 'Quick hire consultant', p: 'Conservative', c: '3000 euros', s: 95, ty: 'conservative', f: {mg: -5, ss: 8}, r: 'Audit passed.'},
+                    {x: 'Team preparation', p: 'Balanced', c: '0 euros', s: 75, ty: 'balanced', f: {ss: 4}, rf: {ss: -6, tm: -4}, r: 'Passed with notes.', rr: 'Findings.'},
+                    {x: 'Minimal effort', p: 'Risky', c: '0 euros', s: 55, ty: 'risky', f: {ss: 2}, rf: {ss: -10}, r: 'Scraped by.', rr: 'Failed audit.'}
+                ]
+            },
+            // New positive complaint-clearing rare events
+            {
+                t: 'Client Appreciation Day',
+                d: 'Organize a day to appreciate client, clearing complaints.',
+                c: false,
+                cat: 'relationships',
+                rare: true,
+                positiveClear: true,
+                o: [
+                    {x: 'Full event with catering', p: 'Conservative', c: '2000 euros', s: 95, ty: 'conservative', f: {mg: -4, cs: 10}, r: 'Great success.'},
+                    {x: 'Simple meeting', p: 'Balanced', c: '0 euros', s: 75, ty: 'balanced', f: {cs: 5}, rf: {cs: -3}, r: 'Good.', rr: 'Okay.'},
+                    {x: 'Virtual thanks', p: 'Risky', c: '0 euros', s: 55, ty: 'risky', f: {cs: 3}, rf: {cs: -5}, r: 'Appreciated.', rr: 'Ignored.'}
+                ]
+            },
+            {
+                t: 'Maintenance Excellence Award',
+                d: 'Recognize maintenance efforts, clearing complaints.',
+                c: false,
+                cat: 'maintenance',
+                rare: true,
+                positiveClear: true,
+                o: [
+                    {x: 'Award ceremony with prizes', p: 'Conservative', c: '1500 euros', s: 95, ty: 'conservative', f: {mg: -3, tm: 8}, r: 'Morale boosted.'},
+                    {x: 'Team recognition meeting', p: 'Balanced', c: '0 euros', s: 75, ty: 'balanced', f: {tm: 5}, rf: {tm: -3}, r: 'Positive response.', rr: 'Limited impact.'},
+                    {x: 'Email acknowledgment', p: 'Risky', c: '0 euros', s: 55, ty: 'risky', f: {tm: 3}, rf: {tm: -5}, r: 'Appreciated.', rr: 'Ignored.'}
+                ]
+            },
+            {
+                t: 'Cleaning Team Recognition',
+                d: 'Acknowledge cleaning team achievements, clearing complaints.',
+                c: false,
+                cat: 'cleaning',
+                rare: true,
+                positiveClear: true,
+                o: [
+                    {x: 'Bonus and party', p: 'Conservative', c: '2500 euros', s: 95, ty: 'conservative', f: {mg: -5, cs: 8}, r: 'Team motivated.'},
+                    {x: 'Group thank-you session', p: 'Balanced', c: '0 euros', s: 75, ty: 'balanced', f: {cs: 4}, rf: {cs: -4}, r: 'Good feedback.', rr: 'Mixed results.'},
+                    {x: 'No recognition', p: 'Ignore', c: '0 euros', s: 25, ty: 'ignore', f: {}, rf: {cs: -6}, r: 'No change.', rr: 'Dissatisfaction.'}
+                ]
+            },
+            {
+                t: 'Safety Milestone Celebration',
+                d: 'Celebrate safety milestone, clearing complaints.',
+                c: false,
+                cat: 'safety',
+                rare: true,
+                positiveClear: true,
+                o: [
+                    {x: 'Safety event with experts', p: 'Conservative', c: '3000 euros', s: 95, ty: 'conservative', f: {mg: -5, ss: 10}, r: 'Safety culture strengthened.'},
+                    {x: 'Internal celebration', p: 'Balanced', c: '0 euros', s: 75, ty: 'balanced', f: {ss: 5}, rf: {ss: -5}, r: 'Positive vibe.', rr: 'Limited engagement.'},
+                    {x: 'Simple announcement', p: 'Risky', c: '0 euros', s: 55, ty: 'risky', f: {ss: 3}, rf: {ss: -7}, r: 'Acknowledged.', rr: 'Overlooked.'}
+                ]
+            }
+        ];
+
+        // High Scores with Error Handling
+        function getHighScores() {
+            try {
+                var scores = localStorage.getItem('luisitoFM_highScores');
+                if (!scores) {
+                    return [
+                        {name: 'Demo Player', score: 25000},
+                        {name: 'Test Manager', score: 18500},
+                        {name: 'Rookie FM', score: 12000}
+                    ];
+                }
+                return JSON.parse(scores);
+            } catch (e) {
+                console.log('Could not retrieve scores from localStorage:', e);
+                return [
+                    {name: 'Demo Player', score: 25000},
+                    {name: 'Test Manager', score: 18500},
+                    {name: 'Rookie FM', score: 12000}
+                ];
+            }
+        }
+        
+        function saveHighScores(scores) {
+            try {
+                localStorage.setItem('luisitoFM_highScores', JSON.stringify(scores));
+            } catch (e) {
+                console.log('Could not save scores to localStorage:', e);
+            }
+        }
+        
+        function checkHighScore(score) {
+            var scores = getHighScores();
+            return scores.length < 10 || score > scores[scores.length - 1].score;
+        }
+        
+        function addHighScore(name, score) {
+            var scores = getHighScores();
+            scores.push({name: name, score: score});
+            scores.sort(function(a, b) { return b.score - a.score; });
+            scores = scores.slice(0, 10);
+            saveHighScores(scores);
+            displayHighScores();
+        }
+        
+        function displayHighScores() {
+            var scores = getHighScores();
+            var display = document.getElementById('scoresDisplay');
+            var html = '';
+            
+            for (var i = 0; i < scores.length; i++) {
+                var medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1) + '.';
+                html += '<div class="score-entry"><span>' + medal + ' ' + scores[i].name + '</span><span>' + scores[i].score.toLocaleString() + '</span></div>';
+            }
+            
+            if (html === '') {
+                html = '<div class="score-entry"><span>No scores yet</span><span>-</span></div>';
+            }
+            
+            display.innerHTML = html;
+        }
+
+        // Screen management
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(function(s) {
+                s.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+            if (screenId === 'highScores') {
+                displayHighScores();
+            }
+        }
+
+        function initGame(seed) {
+            if (seed) {
+                currentSeed = parseInt(seed, 10) || Math.floor(Math.random() * 1000000);
+                rng = mulberry32(currentSeed);
+            } else {
+                currentSeed = Math.floor(Math.random() * 1000000);
+                rng = mulberry32(currentSeed);
+            }
+            document.getElementById('seedDisplay').textContent = 'Seed: ' + currentSeed;
+            g = {y:1,m:1,e:1,mg:40,cs:65,tm:60,ss:60,sc:65,yc:0,s:0,pm:{mg:40,cs:65,tm:60,ss:60,sc:65}};
+            ns = {cleaning:0,maintenance:0,relationships:0,safety:0};
+            selectedTopics = [];
+            usedEvents = [];
+            usedRareEvents = [];
+            usedPositiveEvents = [];
+            generateRareEventSchedule();
+            generatePositiveEventSchedule();
+            showScreen('gameScreen');
+            updateDisplay();
+            loadEvent();
+        }
+
+        function generateRareEventSchedule() {
+            let rarePool = [];
+            events.forEach((ev, i) => {
+                if (ev.rare && !ev.positiveClear) rarePool.push(i);
+            });
+            // Shuffle rarePool
+            for (let i = rarePool.length - 1; i > 0; i--) {
+                const j = Math.floor(rng() * (i + 1));
+                [rarePool[i], rarePool[j]] = [rarePool[j], rarePool[i]];
+            }
+            const quarters = ['q1', 'q2', 'q3', 'q4'];
+            quarters.forEach((q, index) => {
+                const quarterStart = index * 3 + 1;
+                const months = [quarterStart, quarterStart + 1, quarterStart + 2];
+                const selectedMonth = months[Math.floor(rng() * 3)];
+                const selectedRare = rarePool.length > 0 ? rarePool.shift() : null;
+                rareEventSchedule[q] = {month: selectedMonth, eventIndex: selectedRare};
+            });
+        }
+
+        function generatePositiveEventSchedule() {
+            let positivePool = [];
+            events.forEach((ev, i) => {
+                if (ev.positiveClear) positivePool.push(i);
+            });
+            // Shuffle positivePool
+            for (let i = positivePool.length - 1; i > 0; i--) {
+                const j = Math.floor(rng() * (i + 1));
+              [positivePool[i], positivePool[j]] = [positivePool[j], positivePool[i]];
+            }
+            const quarters = ['q1', 'q2', 'q3', 'q4'];
+            quarters.forEach((q, index) => {
+                const quarterStart = index * 3 + 1;
+                const months = [quarterStart, quarterStart + 1, quarterStart + 2];
+                const selectedMonth = months[Math.floor(rng() * 3)];
+                const selectedPositive = positivePool.length > 0 ? positivePool.shift() : null;
+                positiveEventSchedule[q] = {month: selectedMonth, eventIndex: selectedPositive};
+            });
+        }
+
+        function startGame() {
+            initGame(null); // Random seed
+        }
+
+        function startGameWithSeed() {
+            var seedInput = document.getElementById('seedInput').value.trim();
+            initGame(seedInput);
+        }
+
+        function updateDisplay() {
+            document.getElementById('period').textContent = 'Month ' + g.m;
+            document.getElementById('eventCounter').textContent = g.e + '/4';
+            document.getElementById('marginValue').textContent = g.mg.toFixed(1) + '%';
+            document.getElementById('clientValue').textContent = g.cs + '%';
+            document.getElementById('teamValue').textContent = g.tm + '%';
+            document.getElementById('supportValue').textContent = g.ss + '%';
+            document.getElementById('subconValue').textContent = g.sc + '%';
+            
+            document.getElementById('marginBar').style.width = Math.min(100, (g.mg / 40) * 100) + '%';
+            document.getElementById('clientBar').style.width = g.cs + '%';
+            document.getElementById('teamBar').style.width = g.tm + '%';
+            document.getElementById('supportBar').style.width = g.ss + '%';
+            document.getElementById('subconBar').style.width = g.sc + '%';
+            
+            var ms = (g.y - 1) * 12 + g.m - 1;
+            g.s = ms * 100 + g.yc * 5000 + Math.round((g.cs + g.tm + g.ss + g.sc) / 4 * 10);
+            document.getElementById('currentScore').textContent = g.s.toLocaleString();
+            
+            // Destaque dos dois indicadores mais baixos
+            var indicators = [
+                {key: 'mg', value: g.mg, id: 'marginIndicator'},
+                {key: 'cs', value: g.cs, id: 'clientIndicator'},
+                {key: 'tm', value: g.tm, id: 'teamIndicator'},
+                {key: 'ss', value: g.ss, id: 'supportIndicator'},
+                {key: 'sc', value: g.sc, id: 'subconIndicator'}
+            ];
+            indicators.sort(function(a, b) { return a.value - b.value; });
+            document.querySelectorAll('.indicator').forEach(function(ind) {
+                ind.classList.remove('lowest');
+            });
+            document.getElementById(indicators[0].id).classList.add('lowest');
+            document.getElementById(indicators[1].id).classList.add('lowest');
+        }
+
+        function applyEffects(ef) {
+            if (!ef || typeof ef !== 'object') return;
+            if (ef.mg) g.mg = Math.max(0, Math.min(40, g.mg + ef.mg));
+            if (ef.cs) g.cs = Math.max(0, Math.min(100, g.cs + ef.cs));
+            if (ef.tm) g.tm = Math.max(0, Math.min(100, g.tm + ef.tm));
+            if (ef.ss) g.ss = Math.max(0, Math.min(100, g.ss + ef.ss));
+            if (ef.sc) g.sc = Math.max(0, Math.min(100, g.sc + ef.sc));
+        }
+
+        function getImpactText(ef) {
+            if (!ef || typeof ef !== 'object') return '';
+            var impacts = [];
+            if (ef.mg && ef.mg !== 0) {
+                impacts.push('<div class="impact-item impact-' + (ef.mg > 0 ? 'positive' : 'negative') + '">💰 Margin: ' + (ef.mg > 0 ? '+' : '') + ef.mg + '%</div>');
+            }
+            if (ef.cs && ef.cs !== 0) {
+                impacts.push('<div class="impact-item impact-' + (ef.cs > 0 ? 'positive' : 'negative') + '">😊 Client: ' + (ef.cs > 0 ? '+' : '') + ef.cs + '%</div>');
+            }
+            if (ef.tm && ef.tm !== 0) {
+                impacts.push('<div class="impact-item impact-' + (ef.tm > 0 ? 'positive' : 'negative') + '">👥 Team: ' + (ef.tm > 0 ? '+' : '') + ef.tm + '%</div>');
+            }
+            if (ef.ss && ef.ss !== 0) {
+                impacts.push('<div class="impact-item impact-' + (ef.ss > 0 ? 'positive' : 'negative') + '">🏢 Internal: ' + (ef.ss > 0 ? '+' : '') + ef.ss + '%</div>');
+            }
+            if (ef.sc && ef.sc !== 0) {
+                impacts.push('<div class="impact-item impact-' + (ef.sc > 0 ? 'positive' : 'negative') + '">🤝 Subcontract: ' + (ef.sc > 0 ? '+' : '') + ef.sc + '%</div>');
+            }
+            return impacts.length > 0 ? '<div style="margin: 15px 0;"><h4>📊 Impact Summary:</h4>' + impacts.join('') + '</div>' : '';
+        }
+
+        function checkGameOver() {
+            if(g.mg <= 0) return showGameOver('The company is in total bankruptcy. You were fired for poor financial management.');
+            if(g.cs <= 0) return showGameOver('The client terminated the contract due to extreme dissatisfaction. Your management ended.');
+            if(g.tm <= 0) return showGameOver('The team abandoned work en masse. Without staff, management was terminated.');
+            if(g.ss <= 0) return showGameOver('Internal stakeholders lost all trust in you. You were removed.');
+            if(g.sc <= 0) return showGameOver('All subcontractors broke the contracts. Without partners, you were fired.');
+            return false;
+        }
+
+        function showGameOver(reason) {
+            if (checkHighScore(g.s)) {
+                var p = document.createElement('div');
+                p.className = 'result-popup gameover-popup';
+                p.setAttribute('role', 'dialog');
+                p.setAttribute('aria-label', 'Game Over Dialog');
+                p.innerHTML = '<h3>🏆 NEW HIGH SCORE!</h3><p>' + reason + '</p><p>Score: ' + g.s.toLocaleString() + '</p><input type="text" class="name-input" id="playerName" placeholder="Enter your name" maxlength="15"><div style="display: flex; gap: 10px; margin-top: 15px;"><button class="continue-btn" onclick="saveScore()">💾 Save Score</button><button class="continue-btn" onclick="skipScore()">Skip</button></div>';
+                document.body.appendChild(p);
+                document.getElementById('playerName').focus();
+            } else {
+                var p = document.createElement('div');
+                p.className = 'result-popup gameover-popup';
+                p.setAttribute('role', 'dialog');
+                p.setAttribute('aria-label', 'Game Over Dialog');
+                p.innerHTML = '<h3>💼 GAME OVER</h3><p>' + reason + '</p><p>Score: ' + g.s.toLocaleString() + '</p><div style="display: flex; gap: 10px; margin-top: 15px;"><button class="continue-btn" onclick="returnToMenu()">🏠 Menu</button><button class="continue-btn" onclick="restartGame()">🔄 Again</button></div>';
+                document.body.appendChild(p);
+            }
+        }
+        
+        function saveScore() {
+            var name = document.getElementById('playerName').value.trim();
+            // Sanitize input to prevent XSS
+            name = name.replace(/[<>&"']/g, '');
+            if (name === '') name = 'Anonymous FM';
+            addHighScore(name, g.s);
+            var popup = document.querySelector('.result-popup');
+            if(popup) document.body.removeChild(popup);
+            showScreen('highScores');
+        }
+        
+        function skipScore() {
+            var popup = document.querySelector('.result-popup');
+            if(popup) document.body.removeChild(popup);
+            showScreen('mainMenu');
+        }
+
+        function returnToMenu() {
+            var popup = document.querySelector('.result-popup');
+            if(popup) document.body.removeChild(popup);
+            showScreen('mainMenu');
+        }
+
+        function restartGame() {
+            var popup = document.querySelector('.result-popup');
+            if(popup) document.body.removeChild(popup);
+            initGame(currentSeed); // Restart with same seed for consistency
+        }
+
+        function showResult(result, effects, failed, callback) {
+            var p = document.createElement('div');
+            p.className = 'result-popup';
+            p.setAttribute('role', 'dialog');
+            p.setAttribute('aria-label', 'Result Dialog');
+            var icon = failed ? '❌' : '✅';
+            var impactHtml = getImpactText(effects);
+            p.innerHTML = '<h3>' + icon + ' Result</h3><p>' + result + '</p>' + impactHtml + '<button class="continue-btn" onclick="continueFromResult()">Continue</button>';
+            document.body.appendChild(p);
+            window.currentCallback = callback;
+            
+            var eventCard = document.getElementById('eventCard');
+            if (eventCard) eventCard.style.display = 'none';
+        }
+
+        function continueFromResult() {
+            var popup = document.querySelector('.result-popup');
+            if(popup) document.body.removeChild(popup);
+            
+            var eventCard = document.getElementById('eventCard');
+            if (eventCard) eventCard.style.display = 'block';
+            
+            if(window.currentCallback) window.currentCallback();
+        }
+
+        // QUARTERLY MEETING SYSTEM
+        function showQuarterlyMeeting(callback) {
+            var quarter = Math.ceil(g.m / 3);
+            var isAnnual = g.m === 12;
+            var topicsNeeded = isAnnual ? 5 : 3;
+            var totalTopics = isAnnual ? 10 : 6;
+            selectedTopics = [];
+            
+            // Get current indicator rankings (lowest first)
+            var indicators = [
+                {key: 'mg', value: g.mg, name: 'Margin'},
+                {key: 'cs', value: g.cs, name: 'Client Satisfaction'},
+                {key: 'tm', value: g.tm, name: 'Team Morale'},
+                {key: 'ss', value: g.ss, name: 'Internal Stakeholders'},
+                {key: 'sc', value: g.sc, name: 'Subcontractor Satisfaction'}
+            ];
+            indicators.sort(function(a, b) { return a.value - b.value; });
+            
+            // Select topics strategically
+            var availableTopics = [];
+            
+            // Add topics that help with lowest indicators
+            for (var i = 0; i < 3 && i < indicators.length; i++) {
+                var helpNeeded = indicators[i].key;
+                var helpfulTopics = meetingTopicsPool.filter(function(t) { 
+                    return t.helpsWith === helpNeeded; 
+                });
+                for (var j = 0; j < helpfulTopics.length && availableTopics.length < totalTopics; j++) {
+                    if (availableTopics.indexOf(helpfulTopics[j]) === -1) {
+                        availableTopics.push(helpfulTopics[j]);
+                    }
+                }
+            }
+            
+            // Fill remaining slots with random topics
+            var remainingTopics = meetingTopicsPool.filter(function(t) { 
+                return availableTopics.indexOf(t) === -1; 
+            });
+            while (availableTopics.length < totalTopics && remainingTopics.length > 0) {
+                var randomIndex = Math.floor(rng() * remainingTopics.length);
+                availableTopics.push(remainingTopics[randomIndex]);
+                remainingTopics.splice(randomIndex, 1);
+            }
+            
+            var meetingHtml = '<div class="powerpoint-header">';
+            meetingHtml += '<h3>🎊 ' + (isAnnual ? 'ANNUAL CLIENT REVIEW' : 'QUARTERLY BUSINESS REVIEW') + '</h3>';
+            meetingHtml += '<p>' + (isAnnual ? 'Select 5 strategic initiatives for the upcoming year' : 'Choose 3 key presentation topics for client meeting') + '</p>';
+            var lowestIndicators = indicators.slice(0, 2).map(function(ind) { return ind.name + ' (' + ind.value + '%)'; }).join(' and ');
+            var suggestedTopics = indicators.slice(0, 2).map(function(ind) { return 'topics that strengthen ' + ind.name; }).join(', ');
+            meetingHtml += '<div class="strategic-focus">🎯 STRATEGIC FOCUS: Strengthen ' + lowestIndicators + '. Consider ' + suggestedTopics + '.</div>';
+            meetingHtml += '</div>';
+            meetingHtml += '<div class="topic-grid">';
+            for (var i = 0; i < availableTopics.length; i++) {
+                var topic = availableTopics[i];
+                
+                // Calculate success chance for display (new formula)
+                var successChance = topic.baseChance;
+                if (topic.chanceIndicator) {
+                    var indicatorValue = g[topic.chanceIndicator];
+                    successChance += Math.floor((indicatorValue - 50) * 0.75);
+                }
+                successChance = Math.max(15, Math.min(95, successChance));
+                
+                // Create impact preview
+                var successText = '';
+                var failText = '';
+                
+                for (var key in topic.successBonus) {
+                    if (topic.successBonus[key] > 0) {
+                        successText += getIndicatorEmoji(key) + ' +' + topic.successBonus[key] + '  ';
+                    }
+                }
+                
+                for (var key in topic.failPenalty) {
+                    if (topic.failPenalty[key] < 0) {
+                        failText += getIndicatorEmoji(key) + ' ' + topic.failPenalty[key] + '  ';
+                    }
+                }
+                
+                var helpColor = getHelpColor(topic.helpsWith);
+                
+                meetingHtml += '<div class="topic-slide" onclick="selectTopic(\'' + topic.id + '\')" id="topic_' + topic.id + '" style="border-color: ' + helpColor + ';" aria-label="Topic: ' + topic.name + '">';
+                meetingHtml += '<div class="slide-title">' + topic.name + '</div>';
+                meetingHtml += '<div class="slide-description">' + topic.desc + '</div>';
+                meetingHtml += '<div class="slide-impacts">';
+                meetingHtml += '<div class="impact-section impact-success"><strong>✅ IF SUCCESS:</strong><br>' + successText + '</div>';
+                meetingHtml += '<div class="impact-section impact-fail"><strong>❌ IF FAILURE:</strong><br>' + failText + '</div>';
+                meetingHtml += '<div class="impact-chance">🎲 SUCCESS RATE: ' + successChance + '%</div>';
+                meetingHtml += '</div></div>';
+            }
+            meetingHtml += '</div>';
+            
+            meetingHtml += '<div class="presentation-agenda" id="selectedTopicsDisplay">';
+            meetingHtml += '<div class="agenda-title">📋 PRESENTATION AGENDA</div>';
+            meetingHtml += '<div class="agenda-list">No topics selected yet. Choose ' + topicsNeeded + ' topics for your presentation.</div>';
+            meetingHtml += '</div>';
+            
+            meetingHtml += '<button class="present-button" id="presentBtn" onclick="startPresentation()" disabled>🎤 PRESENT TO CLIENT</button>';
+            
+            var p = document.createElement('div');
+            p.className = 'result-popup meeting-popup';
+            p.setAttribute('role', 'dialog');
+            p.setAttribute('aria-label', 'Quarterly Meeting Dialog');
+            p.innerHTML = meetingHtml;
+            document.body.appendChild(p);
+            window.currentCallback = callback;
+            window.currentMeetingTopics = availableTopics;
+            
+            var eventCard = document.getElementById('eventCard');
+            if (eventCard) eventCard.style.display = 'none';
+        }
+
+        function selectTopic(topicId) {
+            var isAnnual = g.m === 12;
+            var topicsNeeded = isAnnual ? 5 : 3;
+            
+            var index = selectedTopics.indexOf(topicId);
+            if (index > -1) {
+                selectedTopics.splice(index, 1);
+                document.getElementById('topic_' + topicId).classList.remove('selected');
+            } else if (selectedTopics.length < topicsNeeded) {
+                selectedTopics.push(topicId);
+                document.getElementById('topic_' + topicId).classList.add('selected');
+            }
+            
+            // Update agenda display
+            var agendaHtml = '<div class="agenda-title">📋 PRESENTATION AGENDA</div>';
+            if (selectedTopics.length === 0) {
+                agendaHtml += '<div class="agenda-list">No topics selected yet. Choose ' + topicsNeeded + ' topics for your presentation.</div>';
+            } else {
+                agendaHtml += '<div class="agenda-list">';
+                agendaHtml += '<strong>Selected ' + selectedTopics.length + '/' + topicsNeeded + ' topics:</strong><br><br>';
+                for (var i = 0; i < selectedTopics.length; i++) {
+                    var topic = window.currentMeetingTopics.find(function(t) { return t.id === selectedTopics[i]; });
+                    if (topic) {
+                        agendaHtml += '<span style="color: #FFA500;">Slide ' + (i + 1) + ':</span> ' + topic.name + '<br>';
+                    }
+                }
+                if (selectedTopics.length < topicsNeeded) {
+                    agendaHtml += '<br><em style="color: rgba(255,255,255,0.6);">Select ' + (topicsNeeded - selectedTopics.length) + ' more topic(s) to continue...</em>';
+                }
+                agendaHtml += '</div>';
+            }
+            
+            document.getElementById('selectedTopicsDisplay').innerHTML = agendaHtml;
+            document.getElementById('presentBtn').disabled = selectedTopics.length !== topicsNeeded;
+            
+            var buttons = document.querySelectorAll('.topic-slide');
+            for (var i = 0; i < buttons.length; i++) {
+                if (selectedTopics.length >= topicsNeeded && !buttons[i].classList.contains('selected')) {
+                    buttons[i].classList.add('disabled');
+                } else {
+                    buttons[i].classList.remove('disabled');
+                }
+            }
+        }
+
+        function startPresentation() {
+            var totalEffects = {mg: 0, cs: 0, tm: 0, ss: 0, sc: 0};
+            var results = [];
+            
+            for (var i = 0; i < selectedTopics.length; i++) {
+                var topic = window.currentMeetingTopics.find(function(t) { return t.id === selectedTopics[i]; });
+                
+                var successChance = topic.baseChance;
+                
+                if (topic.chanceIndicator) {
+                    var indicatorValue = g[topic.chanceIndicator];
+                    successChance += Math.floor((indicatorValue - 50) * 0.75);
+                }
+                
+                var totalComplaints = ns.cleaning + ns.maintenance + ns.relationships + ns.safety;
+                successChance -= Math.min(10, totalComplaints * 2);  // Cap at -10
+                successChance += (g.yc * 3) + (Math.floor(g.m / 3) * 2);
+                successChance = Math.max(15, Math.min(95, successChance));
+                
+                var success = rng() * 100 < successChance;
+                var effects = success ? topic.successBonus : topic.failPenalty;
+                
+                for (var key in effects) {
+                    totalEffects[key] += effects[key];
+                }
+                
+                results.push({
+                    topic: topic,
+                    success: success,
+                    effects: effects,
+                    chance: successChance
+                });
+            }
+            
+            applyEffects(totalEffects);
+            updateDisplay();
+            showMeetingResults(results, totalEffects);
+        }
+
+        function showMeetingResults(results, totalEffects) {
+            var resultsHtml = '<h3>📊 Presentation Results</h3>';
+            
+            for (var i = 0; i < results.length; i++) {
+                var result = results[i];
+                var icon = result.success ? '✅' : '❌';
+                var status = result.success ? 'SUCCESS' : 'FAILED';
+                var chanceText = result.chance ? ' (' + result.chance + '%)' : '';
+                
+                resultsHtml += '<div style="margin: 10px 0; padding: 8px; border-radius: 5px; background: rgba(255,255,255,0.1);">';
+                resultsHtml += '<strong>' + icon + ' ' + result.topic.name + '</strong><br>';
+                resultsHtml += '<small>' + status + chanceText + '</small>';
+                
+                var effectsText = '';
+                for (var key in result.effects) {
+                    if (result.effects[key] !== 0) {
+                        effectsText += getIndicatorEmoji(key) + (result.effects[key] > 0 ? '+' : '') + result.effects[key] + ' ';
+                    }
+                }
+                if (effectsText) {
+                    resultsHtml += '<br><small style="color: ' + (result.success ? '#4CAF50' : '#F44336') + ';">' + effectsText + '</small>';
+                }
+                
+                resultsHtml += '</div>';
+            }
+            
+            resultsHtml += '<hr style="margin: 15px 0; border-color: rgba(255,255,255,0.3);">';
+            resultsHtml += getImpactText(totalEffects);
+            resultsHtml += '<button class="continue-btn" onclick="continueFromMeeting()">Continue</button>';
+            
+            var popup = document.querySelector('.result-popup');
+            popup.innerHTML = resultsHtml;
+        }
+
+        function continueFromMeeting() {
+            var popup = document.querySelector('.result-popup');
+            if(popup) document.body.removeChild(popup);
+            
+            var eventCard = document.getElementById('eventCard');
+            if (eventCard) eventCard.style.display = 'block';
+            
+            if(window.currentCallback) window.currentCallback();
+        }
+
+        function showMonthlySummary(callback) {
+            var changes = {
+                mg: g.mg - g.pm.mg,
+                cs: g.cs - g.pm.cs,
+                tm: g.tm - g.pm.tm,
+                ss: g.ss - g.pm.ss,
+                sc: g.sc - g.pm.sc
+            };
+
+            var summaryHtml = '<h3>📅 Monthly Summary - Month ' + g.m + '</h3>';
+            summaryHtml += '<div class="monthly-summary">';
+            
+            var indicators = [
+                {key: 'mg', name: '💰 Margin'},
+                {key: 'cs', name: '😊 Client Satisfaction'},
+                {key: 'tm', name: '👥 Team Morale'},
+                {key: 'ss', name: '🏢 Internal Stakeholders'},
+                {key: 'sc', name: '🤝 Subcontractor Satisfaction'}
+            ];
+
+            indicators.forEach(function(ind) {
+                var change = changes[ind.key];
+                var changeText = change === 0 ? '±0' : (change > 0 ? '+' + change.toFixed(1) : change.toFixed(1));
+                var arrow = change > 0 ? '📈' : (change < 0 ? '📉' : '➡️');
+                var colorClass = change > 0 ? 'summary-positive' : (change < 0 ? 'summary-negative' : 'summary-neutral');
+                summaryHtml += '<div class="summary-item"><span>' + ind.name + '</span><span class="' + colorClass + '">' + arrow + changeText + '</span></div>';
+            });
+
+            summaryHtml += '</div>';
+
+            var totalComplaints = ns.cleaning + ns.maintenance + ns.relationships + ns.safety;
+            if(totalComplaints > 0) {
+                summaryHtml += '<p>📋 Ignored Complaints: ' + totalComplaints + ' total</p>';
+            } else {
+                summaryHtml += '<p style="color: #4CAF50;">✅ No ignored complaints!</p>';
+            }
+
+            var p = document.createElement('div');
+            p.className = 'result-popup';
+            p.setAttribute('role', 'dialog');
+            p.setAttribute('aria-label', 'Monthly Summary Dialog');
+            p.innerHTML = summaryHtml + '<button class="continue-btn" onclick="continueFromSummary()">Continue</button>';
+            document.body.appendChild(p);
+            window.currentCallback = callback;
+            
+            var eventCard = document.getElementById('eventCard');
+            if (eventCard) eventCard.style.display = 'none';
+        }
+
+        function continueFromSummary() {
+            var popup = document.querySelector('.result-popup');
+            if(popup) document.body.removeChild(popup);
+            
+            var eventCard = document.getElementById('eventCard');
+            if (eventCard) eventCard.style.display = 'block';
+            
+            g.pm = {mg: g.mg, cs: g.cs, tm: g.tm, ss: g.ss, sc: g.sc};
+            var categories = ['cleaning', 'maintenance', 'relationships', 'safety'];
+            var decayCategory = categories[Math.floor(rng() * categories.length)];
+            if(ns[decayCategory] > 0) ns[decayCategory]--;
+            if(window.currentCallback) window.currentCallback();
+        }
+
+        function nextEvent() {
+            if(checkGameOver()) return;
+            g.e++;
+            if (g.e > 4) { 
+                g.e = 1; 
+                g.m++; 
+                if (g.m > 12) { 
+                    if (g.cs >= 70) {
+                        g.yc++; g.y++; g.m = 1; g.e = 1;
+                        ns = {cleaning:0,maintenance:0,relationships:0,safety:0};
+                        generateRareEventSchedule(); // Regenerate for new year
+                        generatePositiveEventSchedule();
+                        var p = document.createElement('div');
+                        p.className = 'result-popup renewal-popup';
+                        p.setAttribute('role', 'dialog');
+                        p.setAttribute('aria-label', 'Contract Renewal Dialog');
+                        p.innerHTML = '<h3>🎉 CONTRACT RENEWED!</h3><p>Year ' + g.yc + ' completed!</p><button class="continue-btn" onclick="continueFromRenewal()">Continue</button>';
+                        document.body.appendChild(p);
+                    } else {
+                        showGameOver('Contract not renewed. Client satisfaction (' + g.cs + '%) below required 70%.');
+                    }
+                    return;
+                }
+                
+                if (g.m % 3 === 0) {
+                    showQuarterlyMeeting(function() { 
+                        showMonthlySummary(function() { updateDisplay(); loadEvent(); });
+                    });
+                } else {
+                    showMonthlySummary(function() { updateDisplay(); loadEvent(); });
+                }
+                return;
+            }
+            updateDisplay(); 
+            loadEvent();
+        }
+
+        function continueFromRenewal() {
+            var popup = document.querySelector('.result-popup');
+            if(popup) document.body.removeChild(popup);
+            usedEvents = []; // Reset at new year
+            usedRareEvents = []; // Reset eventos raros
+            usedPositiveEvents = [];
+            g.pm = {mg: g.mg, cs: g.cs, tm: g.tm, ss: g.ss, sc: g.sc};
+            updateDisplay(); 
+            loadEvent();
+        }
+
+        function selectOption(optionIndex, eventIndex) {
+            var ev = events[eventIndex];
+            var op = ev.o[optionIndex];
+            var baseChance = op.s;
+            
+            if(op.ty === 'ignore') {
+                var complaints = ns[ev.cat] || 0;
+                baseChance = Math.max(15, 25 - Math.min(10, complaints * 5)); 
+            }
+            
+            var success = rng() * 100 < baseChance;
+            var effects = success ? op.f : op.rf;
+            var result = success ? op.r : op.rr;
+            
+            // Check for critical safety failure
+            if (!success && ev.c && ev.cat === 'safety' && op.ty === 'risky' && rng() < 0.1) {
+                var criticalMessage = ev.criticalFailureMessage || 'A critical safety failure occurred, leading to a severe accident. As the Facility Manager, you are held responsible and immediately fired. Game over.';
+                showGameOver(criticalMessage);
+                return; // Stop further processing
+            }
+            
+            if(op.ty === 'ignore' && !success) {
+                ns[ev.cat] = (ns[ev.cat] || 0) + 1;
+            } else if(op.ty === 'conservative' && ns[ev.cat] > 0) {
+                ns[ev.cat] -= 2;
+                if (ns[ev.cat] < 0) ns[ev.cat] = 0;
+            }
+            
+            // Handle positive complaint clearing
+            if (ev.positiveClear && success) {
+                ns[ev.cat] -= (op.ty === 'conservative' ? 2 : 1);
+                if (ns[ev.cat] < 0) ns[ev.cat] = 0;
+            }
+            
+            applyEffects(effects); 
+            updateDisplay(); 
+            showResult(result, effects, !success, nextEvent);
+        }
+
+        function loadEvent() {
+            var availableEvents = events.filter(function(_, i) {
+                return usedEvents.indexOf(i) === -1;
+            });
+            if (availableEvents.length === 0) {
+                usedEvents = [];
+                availableEvents = events.slice(); // Fallback to all events
+            }
+            
+            var quarter = Math.ceil(g.m / 3);
+            var quarterKey = 'q' + quarter;
+            var rareSchedule = rareEventSchedule[quarterKey];
+            var positiveSchedule = positiveEventSchedule[quarterKey];
+            var ev, originalIndex;
+            
+            if (rareSchedule && g.m === rareSchedule.month && rareSchedule.eventIndex !== null && !usedRareEvents.includes(rareSchedule.eventIndex)) {
+                originalIndex = rareSchedule.eventIndex;
+                ev = events[originalIndex];
+                usedEvents.push(originalIndex);
+                usedRareEvents.push(originalIndex);
+                rareEventSchedule[quarterKey].eventIndex = null;
+            } else if (positiveSchedule && g.m === positiveSchedule.month && positiveSchedule.eventIndex !== null && !usedPositiveEvents.includes(positiveSchedule.eventIndex)) {
+                originalIndex = positiveSchedule.eventIndex;
+                ev = events[originalIndex];
+                usedEvents.push(originalIndex);
+                usedPositiveEvents.push(originalIndex);
+                positiveEventSchedule[quarterKey].eventIndex = null;
+            } else {
+                var ei = Math.floor(rng() * availableEvents.length);
+                ev = availableEvents[ei];
+                originalIndex = events.indexOf(ev);
+                usedEvents.push(originalIndex);
+            }
+            
+            document.getElementById('eventTitle').textContent = ev.t;
+            document.getElementById('eventDescription').textContent = ev.d;
+            
+            var complaintsWarning = document.getElementById('complaintsWarning');
+            var totalComplaints = ns.cleaning + ns.maintenance + ns.relationships + ns.safety;
+            if(totalComplaints > 0) {
+                complaintsWarning.style.display = 'block';
+                complaintsWarning.innerHTML = '📋 Ignored Complaints: ' + totalComplaints + ' total';
+            } else {
+                complaintsWarning.style.display = 'none';
+            }
+            
+            var od = document.getElementById('eventOptions');
+            od.innerHTML = '';
+            
+            for (var i = 0; i < ev.o.length; i++) {
+                var op = ev.o[i];
+                var successChance = op.s;
+                if(op.ty === 'ignore') {
+                    var complaints = ns[ev.cat] || 0;
+                    successChance = Math.max(15, 25 - Math.min(10, complaints * 5));
+                }
+                
+                var b = document.createElement('button');
+                b.className = 'option-btn';
+                b.innerHTML = '<strong>' + op.x + '</strong><br><small>' + op.p + ' • 💰 ' + op.c + ' • 🎲 ' + successChance + '%</small>';
+                b.setAttribute('aria-label', 'Option: ' + op.x);
+                b.onclick = function(optIndex, evIndex) { 
+                    return function() { selectOption(optIndex, evIndex); }; 
+                }(i, originalIndex);
+                od.appendChild(b);
+            }
+        }
+
+        // Initialize
+        showScreen('mainMenu');
+        displayHighScores();
+    </script>
+</body>
+</html>
